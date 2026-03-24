@@ -3,13 +3,13 @@ import { tmdb, MOCK_MOVIES, type TMDBMovie } from '@/lib/tmdb';
 
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
-function useTMDBQuery<T>(key: string[], fn: () => Promise<T>, fallback: T) {
+function useTMDBQuery(key: string[], fn: () => Promise<TMDBMovie[]>, fallback: TMDBMovie[]) {
   return useQuery({
     queryKey: key,
     queryFn: fn,
     enabled: !!API_KEY,
     staleTime: 1000 * 60 * 10,
-    placeholderData: fallback,
+    placeholderData: fallback as TMDBMovie[],
   });
 }
 
