@@ -1,0 +1,172 @@
+import { useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { FiPlay, FiPlus, FiStar, FiClock, FiCalendar, FiShare2 } from 'react-icons/fi';
+import Navbar from '@/components/Navbar';
+import ContentRow from '@/components/ContentRow';
+import { useMovieDetail } from '@/hooks/useTMDB';
+import { backdrop, img, GENRES } from '@/lib/tmdb';
+
+export default function MovieDetail() {
+  const { id } = useParams<{ id: string }>();
+  const movieId = Number(id) || 0;
+  const { data: movie, isLoading } = useMovieDetail(movieId);
+
+  if (isLoading || !movie) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <div className="pt-16 flex items-center justify-center h-[80vh]">
+          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        </div>
+      </div>
+    );
+  }
+
+  const title = movie.title || movie.name || 'Untitled';
+  const year = (movie.release_date || movie.first_air_date || '').slice(0, 4);
+  const director = movie.credits?.crew?.find(c => c.job === 'Director');
+  const trailer = movie.videos?.results?.find(v => v.type === 'Trailer' && v.site === 'YouTube');
+  const cast = movie.credits?.cast?.slice(0, 12) || [];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+
+      {/* Backdrop */}
+      <div className="relative h-[60vh] sm:h-[70vh]">
+        <img src={backdrop(movie.backdrop_path)} alt={title} className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/20" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/40 to-transparent" />
+      </div>
+
+      {/* Content */}
+      <div className="relative z-10 -mt-[30vh] max-w-[1400px] mx-auto px-4 sm:px-6">
+        <div className="flex flex-col md:flex-row gap-8">
+          {/* Poster */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex-shrink-0"
+          >
+            <img
+              src={img(movie.poster_path, 'w500')}
+              alt={title}
+              className="w-48 sm:w-64 rounded-xl shadow-2xl border border-border/30"
+            />
+          </motion.div>
+
+          {/* Info */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="flex-1"
+          >
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-foreground tracking-wide">{title}</h1>
+            {movie.tagline && <p className="text-muted-foreground italic mt-1">"{movie.tagline}"</p>}
+
+            <div className="flex flex-wrap items-center gap-3 mt-4 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1 text-gold font-semibold">
+                <FiStar /> {movie.vote_average?.toFixed(1)}
+              </span>
+              {year && <span className="flex items-center gap-1"><FiCalendar size={14} /> {year}</span>}
+              {movie.runtime && <span className="flex items-center gap-1"><FiClock size={14} /> {movie.runtime} min</span>}
+              <span className="badge-hd">HD</span>
+            </div>
+
+            {/* Genres */}
+            <div className="flex flex-wrap gap-2 mt-4">
+              {movie.genres?.map(g => (
+                <span key={g.id} className="px-3 py-1 rounded-full text-xs bg-secondary/80 text-secondary-foreground border border-border/30">
+                  {g.name}
+                </span>
+              ))}
+            </div>
+
+            {/* Actions */}
+            <div className="flex flex-wrap gap-3 mt-6">
+              <Link
+                to={`/watch/movie/${movie.id}`}
+                className="inline-flex items-center gap-2 px-8 py-3 rounded-md bg-primary text-primary-foreground font-bold text-lg hover:bg-primary/90 transition-colors"
+              >
+                <FiPlay /> Play
+              </Link>
+              <button className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-secondary/80 text-secondary-foreground font-semibold hover:bg-secondary transition-colors">
+                <FiPlus /> My List
+              </button>
+              <button
+                onClick={() => navigator.clipboard.writeText(window.location.href)}
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-md bg-secondary/40 text-secondary-foreground hover:bg-secondary/60 transition-colors"
+              >
+                <FiShare2 />
+              </button>
+            </div>
+
+            {/* Overview */}
+            <p className="mt-6 text-sm text-muted-foreground leading-relaxed max-w-2xl">{movie.overview}</p>
+
+            {/* Meta */}
+            <div className="mt-4 text-sm text-muted-foreground space-y-1">
+              {director && <p><span className="text-foreground/70">Director:</span> {director.name}</p>}
+              {movie.budget ? <p><span className="text-foreground/70">Budget:</span> ${(movie.budget / 1e6).toFixed(0)}M</p> : null}
+              {movie.revenue ? <p><span className="text-foreground/70">Revenue:</span> ${(movie.revenue / 1e6).toFixed(0)}M</p> : null}
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Trailer */}
+        {trailer && (
+          <div className="mt-12">
+            <h2 className="font-display text-2xl text-foreground mb-4">TRAILER</h2>
+            <div className="aspect-video max-w-3xl rounded-xl overflow-hidden border border-border/30">
+              <iframe
+                src={`https://www.youtube.com/embed/${trailer.key}?autoplay=0&mute=1`}
+                title="Trailer"
+                allow="fullscreen; autoplay; encrypted-media"
+                allowFullScreen
+                className="w-full h-full border-none"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Cast */}
+        {cast.length > 0 && (
+          <div className="mt-12">
+            <h2 className="font-display text-2xl text-foreground mb-4">CAST</h2>
+            <div className="carousel-scroll">
+              {cast.map(c => (
+                <div key={c.id} className="w-28 flex-shrink-0 text-center">
+                  <img
+                    src={img(c.profile_path, 'w185')}
+                    alt={c.name}
+                    className="w-20 h-20 rounded-full object-cover mx-auto border-2 border-border/30"
+                    onError={(e) => { (e.target as HTMLImageElement).src = '/placeholder.svg'; }}
+                  />
+                  <p className="text-xs font-medium text-foreground mt-2 line-clamp-1">{c.name}</p>
+                  <p className="text-xs text-muted-foreground line-clamp-1">{c.character}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Similar */}
+        {movie.similar?.results && movie.similar.results.length > 0 && (
+          <div className="mt-8">
+            <ContentRow title="Similar Movies" movies={movie.similar.results} />
+          </div>
+        )}
+
+        {movie.recommendations?.results && movie.recommendations.results.length > 0 && (
+          <div className="mt-4">
+            <ContentRow title="Recommended" movies={movie.recommendations.results} />
+          </div>
+        )}
+      </div>
+
+      <div className="h-20" />
+    </div>
+  );
+}
