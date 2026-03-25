@@ -14,12 +14,20 @@ export default function MovieDetail() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const movieId = Number(id) || 0;
-  const isTV = location.pathname.startsWith('/tv/');
+  const routeIsTV = location.pathname.startsWith('/tv/');
 
-  // Always call both hooks but only enable the relevant one
-  const movieQuery = useMovieDetail(isTV ? 0 : movieId);
-  const tvQuery = useTVDetail(isTV ? movieId : 0);
-  const { data: detail, isLoading } = isTV ? tvQuery : movieQuery;
+  // Always fetch both detail types so we can recover from wrong route inference
+  const movieQuery = useMovieDetail(movieId);
+  const tvQuery = useTVDetail(movieId);
+  const preferredDetail = routeIsTV ? tvQuery.data : movieQuery.data;
+  const fallbackDetail = routeIsTV ? movieQuery.data : tvQuery.data;
+  const detail = preferredDetail || fallbackDetail;
+  const isLoading = (movieQuery.isLoading || tvQuery.isLoading) && !detail;
+  const resolvedType = preferredDetail
+    ? (routeIsTV ? 'tv' : 'movie')
+    : fallbackDetail
+      ? (routeIsTV ? 'movie' : 'tv')
+      : (routeIsTV ? 'tv' : 'movie');
 
   const { user } = useAuth();
   const { add, remove, isInWatchlist } = useWatchlist();
@@ -38,7 +46,7 @@ export default function MovieDetail() {
     release_date: mockFallback?.release_date,
     first_air_date: mockFallback?.first_air_date,
     genre_ids: mockFallback?.genre_ids || [],
-    media_type: isTV ? 'tv' : 'movie',
+    media_type: resolvedType,
     popularity: mockFallback?.popularity || 0,
     tagline: '',
     runtime: 120,
@@ -65,7 +73,7 @@ export default function MovieDetail() {
   const director = movie.credits?.crew?.find((c: any) => c.job === 'Director');
   const trailer = movie.videos?.results?.find((v: any) => v.type === 'Trailer' && v.site === 'YouTube');
   const cast = movie.credits?.cast?.slice(0, 12) || [];
-  const type = isTV ? 'tv' : 'movie';
+  const type = resolvedType;
   const inList = user ? isInWatchlist(movieId, type) : false;
 
   const toggleWatchlist = () => {

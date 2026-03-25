@@ -26,11 +26,19 @@ const ANIME_GENRE_IDS = [16];
 export default function WatchPage() {
   const { type, id } = useParams<{ type: string; id: string }>();
   const movieId = Number(id) || 0;
-  const isTV = type === 'tv';
+  const routeIsTV = type === 'tv';
 
-  const movieQuery = useMovieDetail(isTV ? 0 : movieId);
-  const tvQuery = useTVDetail(isTV ? movieId : 0);
-  const { data: detail } = isTV ? tvQuery : movieQuery;
+  const movieQuery = useMovieDetail(movieId);
+  const tvQuery = useTVDetail(movieId);
+  const preferredDetail = routeIsTV ? tvQuery.data : movieQuery.data;
+  const fallbackDetail = routeIsTV ? movieQuery.data : tvQuery.data;
+  const detail = preferredDetail || fallbackDetail;
+  const resolvedType = preferredDetail
+    ? (routeIsTV ? 'tv' : 'movie')
+    : fallbackDetail
+      ? (routeIsTV ? 'movie' : 'tv')
+      : (routeIsTV ? 'tv' : 'movie');
+  const isTV = resolvedType === 'tv';
 
   const { user } = useAuth();
   const { record } = useWatchHistory();
@@ -67,7 +75,7 @@ export default function WatchPage() {
     if (user && detail) {
       record.mutate({
         tmdb_id: movieId,
-        media_type: type || 'movie',
+        media_type: resolvedType,
         title: detail.title || detail.name,
         poster_path: detail.poster_path || undefined,
         season: isTV ? season : undefined,
@@ -75,7 +83,7 @@ export default function WatchPage() {
       });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [movieId, activeServer]);
+  }, [movieId, activeServer, resolvedType]);
 
   const toggleFullscreen = useCallback(async () => {
     if (!playerContainerRef.current) return;
@@ -93,7 +101,7 @@ export default function WatchPage() {
   const server = STREAMING_SERVERS.find(s => s.id === activeServer) || STREAMING_SERVERS[0];
 
   const getEmbedUrl = () => {
-    let url = server.url(movieId, type || 'movie');
+    let url = server.url(movieId, resolvedType);
     const params = new URLSearchParams();
 
     if (isTV && (server.id === 'vidsrc' || server.id === 'vidsrc2' || server.id === 'embedsu')) {
@@ -128,7 +136,7 @@ export default function WatchPage() {
       <div className={`${theaterMode || isFullscreen ? '' : 'pt-16'} max-w-[1400px] mx-auto px-2 sm:px-4`}>
         {!isFullscreen && (
           <div className="flex items-center gap-3 py-3">
-            <Link to={`/${type || 'movie'}/${movieId}`} className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 text-sm">
+            <Link to={`/${resolvedType}/${movieId}`} className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 text-sm">
               <FiChevronLeft /> Back to details
             </Link>
             <span className="text-xs text-muted-foreground ml-auto">
@@ -209,7 +217,7 @@ export default function WatchPage() {
                 <FiMaximize2 size={14} /> Fullscreen
               </button>
               <button onClick={() => setIsMuted(!isMuted)} className="server-btn flex items-center gap-1">
-                {isMuted ? <FiVolumeX size={14} /> : <FiVolume2 size={14} />} {isMuted ? 'Unmuted' : 'Mute'}
+                {isMuted ? <FiVolumeX size={14} /> : <FiVolume2 size={14} />} {isMuted ? 'Unmute' : 'Mute'}
               </button>
               {isTV && (
                 <>

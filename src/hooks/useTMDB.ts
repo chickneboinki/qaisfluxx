@@ -1,7 +1,39 @@
 import { useQuery } from '@tanstack/react-query';
 import { tmdb, MOCK_MOVIES, GENRES, type TMDBMovie, type TMDBDetail } from '@/lib/tmdb';
 
-const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
+const API_KEY = (import.meta.env.VITE_TMDB_API_KEY || '0ea74aa80d71c4dc484c0a58f26ea7b8').trim();
+
+function buildFallbackDetail(id: number, kind: 'movie' | 'tv'): TMDBDetail {
+  const fallback = MOCK_MOVIES.find((m) => m.id === id);
+  const base = {
+    id,
+    title: fallback?.title || (kind === 'movie' ? `Movie #${id}` : undefined),
+    name: kind === 'tv' ? (fallback?.name || fallback?.title || `Show #${id}`) : fallback?.name,
+    poster_path: fallback?.poster_path || null,
+    backdrop_path: fallback?.backdrop_path || null,
+    overview: fallback?.overview || 'Details are temporarily unavailable, but you can still try playback servers.',
+    vote_average: fallback?.vote_average || 0,
+    release_date: fallback?.release_date,
+    first_air_date: fallback?.first_air_date,
+    genre_ids: fallback?.genre_ids || [],
+    media_type: kind,
+    popularity: fallback?.popularity || 0,
+    genres: (fallback?.genre_ids || []).map((gid) => ({ id: gid, name: GENRES[gid] || 'Unknown' })),
+    credits: { cast: [], crew: [] },
+    videos: { results: [] },
+    similar: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
+    recommendations: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
+  } as TMDBDetail;
+
+  if (kind === 'tv') {
+    base.number_of_seasons = 1;
+    base.seasons = [{ season_number: 1, name: 'Season 1', episode_count: 24, poster_path: base.poster_path }];
+  } else {
+    base.runtime = 120;
+  }
+
+  return base;
+}
 
 function useTMDBQuery(key: string[], fn: () => Promise<TMDBMovie[]>) {
   return useQuery({
@@ -85,18 +117,7 @@ export const useMovieDetail = (id: number) =>
       try {
         return await tmdb.movieDetail(id);
       } catch {
-        const fallback = MOCK_MOVIES.find((m) => m.id === id);
-        if (fallback) {
-          return {
-            ...fallback,
-            genres: fallback.genre_ids.map((gid) => ({ id: gid, name: GENRES[gid] || 'Unknown' })),
-            credits: { cast: [], crew: [] },
-            videos: { results: [] },
-            similar: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
-            recommendations: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
-          } as TMDBDetail;
-        }
-        throw new Error('Movie not found');
+        return buildFallbackDetail(id, 'movie');
       }
     },
     enabled: id > 0,
@@ -110,21 +131,7 @@ export const useTVDetail = (id: number) =>
       try {
         return await tmdb.tvDetail(id);
       } catch {
-        const fallback = MOCK_MOVIES.find((m) => m.id === id);
-        if (fallback) {
-          return {
-            ...fallback,
-            name: fallback.name || fallback.title,
-            genres: fallback.genre_ids.map((gid) => ({ id: gid, name: GENRES[gid] || 'Unknown' })),
-            number_of_seasons: 1,
-            seasons: [{ season_number: 1, name: 'Season 1', episode_count: 24, poster_path: fallback.poster_path }],
-            credits: { cast: [], crew: [] },
-            videos: { results: [] },
-            similar: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
-            recommendations: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
-          } as TMDBDetail;
-        }
-        throw new Error('TV show not found');
+        return buildFallbackDetail(id, 'tv');
       }
     },
     enabled: id > 0,
