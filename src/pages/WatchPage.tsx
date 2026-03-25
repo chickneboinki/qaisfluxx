@@ -63,11 +63,20 @@ export default function WatchPage() {
   useEffect(() => { localStorage.setItem('sv-caption-lang', captionLang); }, [captionLang]);
   useEffect(() => { localStorage.setItem('sv-audio-pref', audioPref); }, [audioPref]);
 
-  // Listen for fullscreen changes
+  // Listen for fullscreen changes (cross-browser)
   useEffect(() => {
-    const handler = () => setIsFullscreen(!!document.fullscreenElement);
+    const handler = () => {
+      const doc = document as any;
+      setIsFullscreen(!!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement));
+    };
     document.addEventListener('fullscreenchange', handler);
-    return () => document.removeEventListener('fullscreenchange', handler);
+    document.addEventListener('webkitfullscreenchange', handler);
+    document.addEventListener('mozfullscreenchange', handler);
+    return () => {
+      document.removeEventListener('fullscreenchange', handler);
+      document.removeEventListener('webkitfullscreenchange', handler);
+      document.removeEventListener('mozfullscreenchange', handler);
+    };
   }, []);
 
   // Record watch history

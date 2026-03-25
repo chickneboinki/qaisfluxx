@@ -93,7 +93,7 @@ export default function AdminPage() {
     }
   };
 
-  if (authLoading || !user || user.email !== ADMIN_EMAIL) {
+  if (authLoading || !user || !isAdmin(user.email)) {
     return <div className="min-h-screen bg-background"><Navbar /></div>;
   }
 
