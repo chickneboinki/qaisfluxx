@@ -28,6 +28,8 @@ export interface TMDBMovie {
 export interface TMDBDetail extends TMDBMovie {
   tagline?: string;
   runtime?: number;
+  number_of_seasons?: number;
+  seasons?: { season_number: number; name: string; episode_count: number; poster_path: string | null }[];
   genres?: { id: number; name: string }[];
   budget?: number;
   revenue?: number;
@@ -43,9 +45,7 @@ export interface TMDBDetail extends TMDBMovie {
 }
 
 async function fetchTMDB<T>(endpoint: string, params: Record<string, string> = {}): Promise<T> {
-  if (!API_KEY) {
-    throw new Error('TMDB API key not configured');
-  }
+  if (!API_KEY) throw new Error('TMDB API key not configured');
   const url = new URL(`${BASE}${endpoint}`);
   url.searchParams.set('api_key', API_KEY);
   Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
@@ -86,7 +86,7 @@ export const tmdb = {
     fetchTMDB<{ results: TMDBMovie[] }>('/search/multi', { query, page }).then(r => r.results),
 
   anime: () =>
-    tmdb.discover({ with_genres: '16', with_original_language: 'ja', sort_by: 'popularity.desc' }),
+    tmdb.discoverTV({ with_genres: '16', with_original_language: 'ja', sort_by: 'popularity.desc' }),
 
   bollywood: () =>
     tmdb.discover({ region: 'IN', with_original_language: 'hi', sort_by: 'popularity.desc' }),
@@ -116,29 +116,62 @@ export const GENRES: Record<number, string> = {
   10770: 'TV Movie', 53: 'Thriller', 10752: 'War', 37: 'Western',
 };
 
+export const GENRE_LIST = Object.entries(GENRES).map(([id, name]) => ({ id, name }));
+
 export const STREAMING_SERVERS = [
-  { id: 'vidsrc', name: 'VidSrc', url: (id: number) => `https://vidsrc.xyz/embed/movie/${id}` },
-  { id: 'vidsrc2', name: 'VidSrc2', url: (id: number) => `https://vidsrc.to/embed/movie/${id}` },
+  { id: 'vidsrc', name: 'VidSrc', url: (id: number, type = 'movie') => `https://vidsrc.xyz/embed/${type}/${id}` },
+  { id: 'vidsrc2', name: 'VidSrc2', url: (id: number, type = 'movie') => `https://vidsrc.to/embed/${type}/${id}` },
   { id: 'superembed', name: 'SuperEmbed', url: (id: number) => `https://multiembed.mov/?video_id=${id}&tmdb=1` },
-  { id: 'smashy', name: 'SmashyStream', url: (id: number) => `https://player.smashy.stream/movie/${id}` },
-  { id: 'embedsu', name: 'EmbedSu', url: (id: number) => `https://embed.su/embed/movie/${id}` },
-  { id: 'nontongo', name: 'NontonGo', url: (id: number) => `https://www.nontongo.win/embed/movie/${id}` },
-  { id: 'autoembed', name: 'AutoEmbed', url: (id: number) => `https://autoembed.co/movie/tmdb/${id}` },
-  { id: 'moviesapi', name: 'MoviesAPI', url: (id: number) => `https://moviesapi.club/movie/${id}` },
+  { id: 'smashy', name: 'SmashyStream', url: (id: number, type = 'movie') => `https://player.smashy.stream/${type}/${id}` },
+  { id: 'embedsu', name: 'EmbedSu', url: (id: number, type = 'movie') => `https://embed.su/embed/${type}/${id}` },
+  { id: 'nontongo', name: 'NontonGo', url: (id: number, type = 'movie') => `https://www.nontongo.win/embed/${type}/${id}` },
+  { id: 'autoembed', name: 'AutoEmbed', url: (id: number, type = 'movie') => `https://autoembed.co/${type}/tmdb/${id}` },
+  { id: 'moviesapi', name: 'MoviesAPI', url: (id: number, type = 'movie') => `https://moviesapi.club/${type}/${id}` },
 ] as const;
 
-// Mock data for when TMDB key is not available
-export const MOCK_MOVIES: TMDBMovie[] = Array.from({ length: 20 }, (_, i) => ({
-  id: 100 + i,
-  title: ['Inception', 'Interstellar', 'The Dark Knight', 'Pulp Fiction', 'Fight Club',
-    'The Matrix', 'Forrest Gump', 'The Shawshank Redemption', 'Parasite', 'Dune',
-    'Oppenheimer', 'Barbie', 'Spider-Verse', 'John Wick 4', 'Guardians Vol. 3',
-    'Avatar 2', 'Top Gun: Maverick', 'Everything Everywhere', 'The Batman', 'Nope'][i],
-  poster_path: null,
-  backdrop_path: null,
-  overview: 'An incredible cinematic experience that pushes the boundaries of storytelling.',
-  vote_average: 7 + Math.random() * 2,
-  release_date: `202${Math.floor(Math.random() * 4)}-0${1 + Math.floor(Math.random() * 9)}-15`,
-  genre_ids: [28, 878, 53].slice(0, 1 + Math.floor(Math.random() * 2)),
-  popularity: 50 + Math.random() * 200,
-}));
+export const FREE_SOURCES = [
+  { id: 'youtube', name: 'YouTube Movies' },
+  { id: 'archive', name: 'Classic & Free' },
+  { id: 'pluto', name: 'Pluto TV Live' },
+  { id: 'tubi', name: 'Tubi Free Movies' },
+] as const;
+
+// Curated YouTube free movie IDs
+export const YOUTUBE_MOVIES = [
+  { id: 'yt_1', title: 'Night of the Living Dead', year: '1968', videoId: 'ubFq-wV3Eic', poster: 'https://image.tmdb.org/t/p/w500/hBOHHdUBeLPGmpOErAffaZKCpnW.jpg' },
+  { id: 'yt_2', title: 'Nosferatu', year: '1922', videoId: 'dCkHJJqUIDY', poster: 'https://image.tmdb.org/t/p/w500/yCBVkFtWkCp77Rmjzsr1KlqwrnH.jpg' },
+  { id: 'yt_3', title: 'The Cabinet of Dr. Caligari', year: '1920', videoId: 'xJGMOoU_JB4', poster: 'https://image.tmdb.org/t/p/w500/iABBSqymVr4rLjGRb2ZzSHaOrVz.jpg' },
+  { id: 'yt_4', title: 'Metropolis', year: '1927', videoId: 'CDaVDecYpCo', poster: 'https://image.tmdb.org/t/p/w500/hUK9Bth59ABd4Kh7cj6fXRmHIaL.jpg' },
+  { id: 'yt_5', title: 'His Girl Friday', year: '1940', videoId: 'rPLb6P54x4U', poster: 'https://image.tmdb.org/t/p/w500/jRcUxGnmJcPdmGQIFBaHAqRjGPO.jpg' },
+  { id: 'yt_6', title: 'Charade', year: '1963', videoId: 'qloBhfNPf9U', poster: 'https://image.tmdb.org/t/p/w500/hZYLxBVCUtrlNz47syBKLqNi7sJ.jpg' },
+];
+
+export const ARCHIVE_MOVIES = [
+  { id: 'ar_1', title: 'D.O.A.', year: '1950', identifier: 'DOA1950', poster: 'https://image.tmdb.org/t/p/w500/8nnaxPpQJLq3dGzFfCNh8xhNIBs.jpg' },
+  { id: 'ar_2', title: 'The Little Shop of Horrors', year: '1960', identifier: 'TheLittleShopOfHorrors', poster: 'https://image.tmdb.org/t/p/w500/arTrVajFKxfr7ROvbXhiN49VCvQ.jpg' },
+  { id: 'ar_3', title: 'Plan 9 from Outer Space', year: '1959', identifier: 'Plan_9_from_Outer_Space_1959', poster: 'https://image.tmdb.org/t/p/w500/sZ8fIsFvE0DlMZgsJbadHVTcOJm.jpg' },
+  { id: 'ar_4', title: 'Carnival of Souls', year: '1962', identifier: 'CarnivalOfSouls', poster: 'https://image.tmdb.org/t/p/w500/gxoKjlCRhSKlIkG0f5FUbKCsQDz.jpg' },
+];
+
+export const MOCK_MOVIES: TMDBMovie[] = [
+  { id: 550, title: 'Fight Club', poster_path: '/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg', backdrop_path: '/hZkgoQYus5dXo3H8T7Uef6DNknx.jpg', overview: 'A ticking-Loss explosion of nonconformity.', vote_average: 8.4, release_date: '1999-10-15', genre_ids: [18], popularity: 90, media_type: 'movie' },
+  { id: 680, title: 'Pulp Fiction', poster_path: '/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg', backdrop_path: '/suaEOtk1N1sgg2MTM7oZd2cfVp3.jpg', overview: 'A burger-loving hitman and philosophical musings.', vote_average: 8.5, release_date: '1994-09-10', genre_ids: [53, 80], popularity: 100, media_type: 'movie' },
+  { id: 278, title: 'The Shawshank Redemption', poster_path: '/9cjIGRQL6hsSVv0pMiTAfmtMOWg.jpg', backdrop_path: '/kXfqcdQKsToO0OUXHcrrNCHDBzO.jpg', overview: 'Hope is a good thing.', vote_average: 8.7, release_date: '1994-09-23', genre_ids: [18, 80], popularity: 95, media_type: 'movie' },
+  { id: 155, title: 'The Dark Knight', poster_path: '/qJ2tW6WMUDux911BTUb8SWCUt0R.jpg', backdrop_path: '/nMKdUUepR0i5zn0y1T4CsSB5ez.jpg', overview: 'Why so serious?', vote_average: 8.5, release_date: '2008-07-18', genre_ids: [28, 80, 18], popularity: 110, media_type: 'movie' },
+  { id: 27205, title: 'Inception', poster_path: '/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg', backdrop_path: '/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg', overview: 'Your mind is the scene of the crime.', vote_average: 8.4, release_date: '2010-07-16', genre_ids: [28, 878, 12], popularity: 105, media_type: 'movie' },
+  { id: 157336, title: 'Interstellar', poster_path: '/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg', backdrop_path: '/xJHokMbljXjADYdit5fK1B4FmN.jpg', overview: 'Mankind was born on Earth. It was never meant to die here.', vote_average: 8.4, release_date: '2014-11-05', genre_ids: [878, 18, 12], popularity: 100, media_type: 'movie' },
+  { id: 603, title: 'The Matrix', poster_path: '/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg', backdrop_path: '/fNG7i7RqMErkcqhohV2a6cV1Ehy.jpg', overview: 'Welcome to the Real World.', vote_average: 8.2, release_date: '1999-03-31', genre_ids: [28, 878], popularity: 85, media_type: 'movie' },
+  { id: 496243, title: 'Parasite', poster_path: '/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg', backdrop_path: '/TU9NIjwzjoKPwQHoHshkFcQUCG.jpg', overview: 'Act like you own the place.', vote_average: 8.5, release_date: '2019-05-30', genre_ids: [35, 53, 18], popularity: 88, media_type: 'movie' },
+  { id: 238, title: 'The Godfather', poster_path: '/3bhkrj58Vtu7enYsRolD1fZdja1.jpg', backdrop_path: '/tmU7GeKVybMWFButWEGl2M4GeiP.jpg', overview: "An offer you can't refuse.", vote_average: 8.7, release_date: '1972-03-14', genre_ids: [18, 80], popularity: 92, media_type: 'movie' },
+  { id: 424, title: 'Schindler\'s List', poster_path: '/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg', backdrop_path: '/loRmRzQXZC0MnuMo5q4NKGHIXR.jpg', overview: 'Whoever saves one life, saves the world entire.', vote_average: 8.6, release_date: '1993-12-15', genre_ids: [18, 36, 10752], popularity: 80, media_type: 'movie' },
+  { id: 13, title: 'Forrest Gump', poster_path: '/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg', backdrop_path: '/7c9UVPPiTPltouxRVY6N9uugaVA.jpg', overview: 'Life is like a box of chocolates.', vote_average: 8.5, release_date: '1994-06-23', genre_ids: [35, 18, 10749], popularity: 88, media_type: 'movie' },
+  { id: 569094, title: 'Spider-Man: Across the Spider-Verse', poster_path: '/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg', backdrop_path: '/4HodYYKEIsGOdinkGi2Ucz6X9i0.jpg', overview: 'It\'s how you wear the mask that matters.', vote_average: 8.4, release_date: '2023-05-31', genre_ids: [16, 28, 12], popularity: 115, media_type: 'movie' },
+  { id: 872585, title: 'Oppenheimer', poster_path: '/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg', backdrop_path: '/nb3xI8XI3w4pMVZ38VijceceOo6.jpg', overview: 'The world forever changes.', vote_average: 8.1, release_date: '2023-07-19', genre_ids: [18, 36], popularity: 120, media_type: 'movie' },
+  { id: 346698, title: 'Barbie', poster_path: '/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg', backdrop_path: '/nHf61UzkfFno5X1ofIhugCPus2R.jpg', overview: 'She\'s everything. He\'s just Ken.', vote_average: 7.0, release_date: '2023-07-19', genre_ids: [35, 14, 12], popularity: 118, media_type: 'movie' },
+  { id: 76600, title: 'Avatar: The Way of Water', poster_path: '/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg', backdrop_path: '/s16H6tpK2utvwDtzZ8Qy4qm5Emw.jpg', overview: 'Return to Pandora.', vote_average: 7.6, release_date: '2022-12-14', genre_ids: [878, 28, 12], popularity: 108, media_type: 'movie' },
+  { id: 361743, title: 'Top Gun: Maverick', poster_path: '/62HCnUTziyWcpDaBO2i1DG3wn2.jpg', backdrop_path: '/AaV1YIdWKhsXTtjG2IjVKmY6K0c.jpg', overview: 'Feel the need... the need for speed.', vote_average: 8.3, release_date: '2022-05-24', genre_ids: [28, 18], popularity: 102, media_type: 'movie' },
+  { id: 545611, title: 'Everything Everywhere All at Once', poster_path: '/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg', backdrop_path: '/fAFVWgGbbmhsBYW6clfWRXpGYh.jpg', overview: 'The universe is so much bigger than you realize.', vote_average: 7.8, release_date: '2022-03-24', genre_ids: [28, 12, 878], popularity: 95, media_type: 'movie' },
+  { id: 414906, title: 'The Batman', poster_path: '/74xTEgt7R36Fpooo50r9T25onhq.jpg', backdrop_path: '/b0PlSFdDwbyFAJlMe1mDbGSdRSb.jpg', overview: 'Unmask the truth.', vote_average: 7.7, release_date: '2022-03-01', genre_ids: [80, 9648, 53], popularity: 93, media_type: 'movie' },
+  { id: 438631, title: 'Dune', poster_path: '/d5NXSklXo0qyIYkgV94XAgMIckC.jpg', backdrop_path: '/jYEW5xZkZk2WTrdbMGAPFuBqbDc.jpg', overview: 'It begins.', vote_average: 7.8, release_date: '2021-09-15', genre_ids: [878, 12], popularity: 98, media_type: 'movie' },
+  { id: 603692, title: 'John Wick: Chapter 4', poster_path: '/vZloFAK7NmvMGKE7LsyBGSQlNVr.jpg', backdrop_path: '/7I6VUdPj6tQECNHdviJkUHD2u89.jpg', overview: 'No way back, one way out.', vote_average: 7.7, release_date: '2023-03-22', genre_ids: [28, 53, 80], popularity: 106, media_type: 'movie' },
+];
