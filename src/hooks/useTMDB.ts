@@ -81,7 +81,24 @@ export const useSearch = (query: string) =>
 export const useMovieDetail = (id: number) =>
   useQuery({
     queryKey: ['movie', id],
-    queryFn: () => tmdb.movieDetail(id),
+    queryFn: async () => {
+      try {
+        return await tmdb.movieDetail(id);
+      } catch {
+        const fallback = MOCK_MOVIES.find((m) => m.id === id);
+        if (fallback) {
+          return {
+            ...fallback,
+            genres: fallback.genre_ids.map((gid) => ({ id: gid, name: String(gid) })),
+            credits: { cast: [], crew: [] },
+            videos: { results: [] },
+            similar: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
+            recommendations: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
+          } as TMDBDetail;
+        }
+        throw new Error('Movie not found');
+      }
+    },
     enabled: id > 0,
     staleTime: 1000 * 60 * 30,
   });
@@ -89,7 +106,27 @@ export const useMovieDetail = (id: number) =>
 export const useTVDetail = (id: number) =>
   useQuery({
     queryKey: ['tv', id],
-    queryFn: () => tmdb.tvDetail(id),
+    queryFn: async () => {
+      try {
+        return await tmdb.tvDetail(id);
+      } catch {
+        const fallback = MOCK_MOVIES.find((m) => m.id === id);
+        if (fallback) {
+          return {
+            ...fallback,
+            name: fallback.name || fallback.title,
+            genres: fallback.genre_ids.map((gid) => ({ id: gid, name: String(gid) })),
+            number_of_seasons: 1,
+            seasons: [{ season_number: 1, name: 'Season 1', episode_count: 24, poster_path: fallback.poster_path }],
+            credits: { cast: [], crew: [] },
+            videos: { results: [] },
+            similar: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
+            recommendations: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
+          } as TMDBDetail;
+        }
+        throw new Error('TV show not found');
+      }
+    },
     enabled: id > 0,
     staleTime: 1000 * 60 * 30,
   });
