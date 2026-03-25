@@ -138,27 +138,52 @@ export const FREE_SOURCES = [
   { id: 'tubi', name: 'Tubi Free Movies' },
 ] as const;
 
-// Curated YouTube free movie IDs — these are real public-domain / free full movies on YouTube
+// Helper to get YouTube thumbnail
+const ytThumb = (id: string) => `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+
+// Curated YouTube free movie IDs — real public-domain / free full movies on YouTube
 export const YOUTUBE_MOVIES = [
-  { id: 'yt_1', title: 'Night of the Living Dead', year: '1968', videoId: 'ubFq-wV3Eic', poster: 'https://image.tmdb.org/t/p/w500/hBOHHdUBeLPGmpOErAffaZKCpnW.jpg' },
-  { id: 'yt_2', title: 'Nosferatu', year: '1922', videoId: 'dCkHJJqUIDY', poster: 'https://image.tmdb.org/t/p/w500/yCBVkFtWkCp77Rmjzsr1KlqwrnH.jpg' },
-  { id: 'yt_3', title: 'The Cabinet of Dr. Caligari', year: '1920', videoId: 'xJGMOoU_JB4', poster: 'https://image.tmdb.org/t/p/w500/iABBSqymVr4rLjGRb2ZzSHaOrVz.jpg' },
-  { id: 'yt_4', title: 'Metropolis', year: '1927', videoId: 'CDaVDecYpCo', poster: 'https://image.tmdb.org/t/p/w500/hUK9Bth59ABd4Kh7cj6fXRmHIaL.jpg' },
-  { id: 'yt_5', title: 'His Girl Friday', year: '1940', videoId: 'rPLb6P54x4U', poster: 'https://image.tmdb.org/t/p/w500/jRcUxGnmJcPdmGQIFBaHAqRjGPO.jpg' },
-  { id: 'yt_6', title: 'Charade', year: '1963', videoId: 'qloBhfNPf9U', poster: 'https://image.tmdb.org/t/p/w500/hZYLxBVCUtrlNz47syBKLqNi7sJ.jpg' },
-  { id: 'yt_7', title: 'The General', year: '1926', videoId: 'is5aE8GZknU', poster: 'https://image.tmdb.org/t/p/w500/qrFwjJ5O3cTaVglHaA4R5Vh2VWd.jpg' },
-  { id: 'yt_8', title: 'Detour', year: '1945', videoId: 'RdEeMOJMxnU', poster: 'https://image.tmdb.org/t/p/w500/9l1R11Ynbb8PnfizbX3o5dFNaoj.jpg' },
-  { id: 'yt_9', title: 'The Phantom of the Opera', year: '1925', videoId: 'kCKiR5P4j5w', poster: 'https://image.tmdb.org/t/p/w500/rJ0B4BWCrh7MpzMFaWOOaZiNq5a.jpg' },
-  { id: 'yt_10', title: 'Suddenly', year: '1954', videoId: 'PrmGS35Gikc', poster: 'https://image.tmdb.org/t/p/w500/aY4kNHHaxlUEudR2KME6cxLX5qZ.jpg' },
-  { id: 'yt_11', title: 'The Strange Love of Martha Ivers', year: '1946', videoId: 'vUFnCtQjvGk', poster: 'https://image.tmdb.org/t/p/w500/4kN1W2EYvEXkHYq2HXmPVBwCkXv.jpg' },
-  { id: 'yt_12', title: 'Scarlet Street', year: '1945', videoId: 'M-D5P6gbiPQ', poster: 'https://image.tmdb.org/t/p/w500/pJ6W5bwZ29n0L8HfE7fJkX9uIR0.jpg' },
+  { id: 'yt_1', title: 'Night of the Living Dead', year: '1968', videoId: 'ubFq-wV3Eic', poster: ytThumb('ubFq-wV3Eic') },
+  { id: 'yt_2', title: 'Nosferatu', year: '1922', videoId: 'dCkHJJqUIDY', poster: ytThumb('dCkHJJqUIDY') },
+  { id: 'yt_3', title: 'The Cabinet of Dr. Caligari', year: '1920', videoId: 'xJGMOoU_JB4', poster: ytThumb('xJGMOoU_JB4') },
+  { id: 'yt_4', title: 'Metropolis', year: '1927', videoId: 'CDaVDecYpCo', poster: ytThumb('CDaVDecYpCo') },
+  { id: 'yt_5', title: 'His Girl Friday', year: '1940', videoId: 'rPLb6P54x4U', poster: ytThumb('rPLb6P54x4U') },
+  { id: 'yt_6', title: 'Charade', year: '1963', videoId: 'qloBhfNPf9U', poster: ytThumb('qloBhfNPf9U') },
+  { id: 'yt_7', title: 'The General', year: '1926', videoId: 'is5aE8GZknU', poster: ytThumb('is5aE8GZknU') },
+  { id: 'yt_8', title: 'Detour', year: '1945', videoId: 'RdEeMOJMxnU', poster: ytThumb('RdEeMOJMxnU') },
+  { id: 'yt_9', title: 'The Phantom of the Opera', year: '1925', videoId: 'kCKiR5P4j5w', poster: ytThumb('kCKiR5P4j5w') },
+  { id: 'yt_10', title: 'Suddenly', year: '1954', videoId: 'PrmGS35Gikc', poster: ytThumb('PrmGS35Gikc') },
+  { id: 'yt_11', title: 'The Strange Love of Martha Ivers', year: '1946', videoId: 'vUFnCtQjvGk', poster: ytThumb('vUFnCtQjvGk') },
+  { id: 'yt_12', title: 'Scarlet Street', year: '1945', videoId: 'M-D5P6gbiPQ', poster: ytThumb('M-D5P6gbiPQ') },
+  { id: 'yt_13', title: 'A Bucket of Blood', year: '1959', videoId: 'LOUCLpzB1gM', poster: ytThumb('LOUCLpzB1gM') },
+  { id: 'yt_14', title: 'The Last Man on Earth', year: '1964', videoId: 'jnWFOQv3pAs', poster: ytThumb('jnWFOQv3pAs') },
+  { id: 'yt_15', title: 'House on Haunted Hill', year: '1959', videoId: 'j9GqrqGBGp4', poster: ytThumb('j9GqrqGBGp4') },
+  { id: 'yt_16', title: 'Dementia 13', year: '1963', videoId: 'HbD5N2MmGRM', poster: ytThumb('HbD5N2MmGRM') },
+  { id: 'yt_17', title: 'The Terror', year: '1963', videoId: 'FxVFrWHKMxE', poster: ytThumb('FxVFrWHKMxE') },
+  { id: 'yt_18', title: 'Voyage to the Planet of Prehistoric Women', year: '1968', videoId: 'JGFxM3LFwsA', poster: ytThumb('JGFxM3LFwsA') },
+  { id: 'yt_19', title: 'Reefer Madness', year: '1936', videoId: 'zhQlcMHhQNM', poster: ytThumb('zhQlcMHhQNM') },
+  { id: 'yt_20', title: 'The Brain That Wouldn\'t Die', year: '1962', videoId: 'FLkj2EeBsjE', poster: ytThumb('FLkj2EeBsjE') },
+  { id: 'yt_21', title: 'Carnival of Souls', year: '1962', videoId: 'h-mSH0bOqJo', poster: ytThumb('h-mSH0bOqJo') },
+  { id: 'yt_22', title: 'The Hitch-Hiker', year: '1953', videoId: 'cqTPlb0dpoU', poster: ytThumb('cqTPlb0dpoU') },
+  { id: 'yt_23', title: 'Kansas City Confidential', year: '1952', videoId: 'E4ajriIsCUU', poster: ytThumb('E4ajriIsCUU') },
+  { id: 'yt_24', title: 'The Stranger', year: '1946', videoId: 'mmv2CLTGP1Q', poster: ytThumb('mmv2CLTGP1Q') },
+  { id: 'yt_25', title: 'My Man Godfrey', year: '1936', videoId: 'kQzELqvx6es', poster: ytThumb('kQzELqvx6es') },
+  { id: 'yt_26', title: 'Anger Management', year: '2003', videoId: 'BSDg2oSn4Aw', poster: ytThumb('BSDg2oSn4Aw') },
+  { id: 'yt_27', title: 'McLintock!', year: '1963', videoId: 'NLNh_cG8YhQ', poster: ytThumb('NLNh_cG8YhQ') },
+  { id: 'yt_28', title: 'Caught in the Draft', year: '1941', videoId: 'G3sN8JJ7XME', poster: ytThumb('G3sN8JJ7XME') },
+  { id: 'yt_29', title: 'Cyborg 2087', year: '1966', videoId: 'nMaO-xWT9ZI', poster: ytThumb('nMaO-xWT9ZI') },
+  { id: 'yt_30', title: 'Attack of the 50 Foot Woman', year: '1958', videoId: 'ggpRTACIFt4', poster: ytThumb('ggpRTACIFt4') },
 ];
 
 export const ARCHIVE_MOVIES = [
-  { id: 'ar_1', title: 'D.O.A.', year: '1950', identifier: 'DOA1950', poster: 'https://image.tmdb.org/t/p/w500/8nnaxPpQJLq3dGzFfCNh8xhNIBs.jpg' },
-  { id: 'ar_2', title: 'The Little Shop of Horrors', year: '1960', identifier: 'TheLittleShopOfHorrors', poster: 'https://image.tmdb.org/t/p/w500/arTrVajFKxfr7ROvbXhiN49VCvQ.jpg' },
-  { id: 'ar_3', title: 'Plan 9 from Outer Space', year: '1959', identifier: 'Plan_9_from_Outer_Space_1959', poster: 'https://image.tmdb.org/t/p/w500/sZ8fIsFvE0DlMZgsJbadHVTcOJm.jpg' },
-  { id: 'ar_4', title: 'Carnival of Souls', year: '1962', identifier: 'CarnivalOfSouls', poster: 'https://image.tmdb.org/t/p/w500/gxoKjlCRhSKlIkG0f5FUbKCsQDz.jpg' },
+  { id: 'ar_1', title: 'D.O.A.', year: '1950', identifier: 'DOA1950', poster: 'https://archive.org/services/img/DOA1950' },
+  { id: 'ar_2', title: 'The Little Shop of Horrors', year: '1960', identifier: 'TheLittleShopOfHorrors', poster: 'https://archive.org/services/img/TheLittleShopOfHorrors' },
+  { id: 'ar_3', title: 'Plan 9 from Outer Space', year: '1959', identifier: 'Plan_9_from_Outer_Space_1959', poster: 'https://archive.org/services/img/Plan_9_from_Outer_Space_1959' },
+  { id: 'ar_4', title: 'Carnival of Souls', year: '1962', identifier: 'CarnivalOfSouls', poster: 'https://archive.org/services/img/CarnivalOfSouls' },
+  { id: 'ar_5', title: 'Voyage to the Bottom of the Sea', year: '1961', identifier: 'voyage_to_the_bottom_of_the_sea', poster: 'https://archive.org/services/img/voyage_to_the_bottom_of_the_sea' },
+  { id: 'ar_6', title: 'The Iron Mask', year: '1929', identifier: 'the_iron_mask', poster: 'https://archive.org/services/img/the_iron_mask' },
+  { id: 'ar_7', title: 'Gulliver\'s Travels', year: '1939', identifier: 'GulliversTravels1939', poster: 'https://archive.org/services/img/GulliversTravels1939' },
+  { id: 'ar_8', title: 'The Phantom of the Opera', year: '1925', identifier: 'phantom_of_the_opera', poster: 'https://archive.org/services/img/phantom_of_the_opera' },
 ];
 
 export const MOCK_MOVIES: TMDBMovie[] = [

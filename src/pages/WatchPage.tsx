@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import { FiChevronLeft, FiMaximize2, FiRefreshCw, FiSkipForward, FiSkipBack, FiSettings } from 'react-icons/fi';
 import Navbar from '@/components/Navbar';
 import { STREAMING_SERVERS } from '@/lib/tmdb';
@@ -27,7 +27,12 @@ export default function WatchPage() {
   const { type, id } = useParams<{ type: string; id: string }>();
   const movieId = Number(id) || 0;
   const isTV = type === 'tv';
-  const { data: detail } = isTV ? useTVDetail(movieId) : useMovieDetail(movieId);
+
+  // Always call both hooks, enable only the relevant one
+  const movieQuery = useMovieDetail(isTV ? 0 : movieId);
+  const tvQuery = useTVDetail(isTV ? movieId : 0);
+  const { data: detail } = isTV ? tvQuery : movieQuery;
+
   const { user } = useAuth();
   const { record } = useWatchHistory();
 
@@ -56,6 +61,7 @@ export default function WatchPage() {
         episode: isTV ? episode : undefined,
       });
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [movieId, activeServer]);
 
   const server = STREAMING_SERVERS.find(s => s.id === activeServer) || STREAMING_SERVERS[0];
@@ -65,12 +71,10 @@ export default function WatchPage() {
     if (isTV && (server.id === 'vidsrc' || server.id === 'vidsrc2' || server.id === 'embedsu')) {
       url += `?s=${season}&e=${episode}`;
     }
-    // Add caption language if supported
     if (captionLang) {
       const sep = url.includes('?') ? '&' : '?';
       url += `${sep}sub_lang=${captionLang}`;
     }
-    // Apply proxy if configured
     if (proxyUrl) {
       return `${proxyUrl}${encodeURIComponent(url)}`;
     }
@@ -126,10 +130,8 @@ export default function WatchPage() {
 
         {/* Player Settings Panel */}
         {showControls && (
-          <div className="mt-3 glass-card p-4 rounded-xl space-y-4">
+          <div className="mt-3 p-4 rounded-xl bg-card border border-border/30 space-y-4">
             <h3 className="font-display text-lg text-foreground">PLAYER SETTINGS</h3>
-
-            {/* Captions */}
             <div>
               <label className="text-sm text-muted-foreground mb-1 block">Subtitle / Caption Language</label>
               <div className="flex flex-wrap gap-1.5">
@@ -142,8 +144,6 @@ export default function WatchPage() {
               </div>
               <p className="text-xs text-muted-foreground/60 mt-1">Caption availability depends on the streaming server.</p>
             </div>
-
-            {/* Playback Speed */}
             <div>
               <label className="text-sm text-muted-foreground mb-1 block">Playback Speed</label>
               <div className="flex flex-wrap gap-1.5">
@@ -154,13 +154,6 @@ export default function WatchPage() {
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground/60 mt-1">Speed control works with native video players. Embedded players may not support this.</p>
-            </div>
-
-            {/* Quality info */}
-            <div>
-              <label className="text-sm text-muted-foreground mb-1 block">Quality</label>
-              <p className="text-xs text-muted-foreground">Quality is auto-managed by the streaming server. Most servers support up to 1080p HD.</p>
             </div>
           </div>
         )}
@@ -184,7 +177,7 @@ export default function WatchPage() {
         )}
 
         {/* Server Switcher */}
-        <div className="mt-4 glass-card p-4 rounded-xl">
+        <div className="mt-4 p-4 rounded-xl bg-card border border-border/30">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-display text-lg text-foreground tracking-wide">SERVER SELECT</h3>
             <button onClick={tryNextServer} className="flex items-center gap-1 text-sm text-primary hover:text-primary/80 transition-colors">
@@ -194,7 +187,7 @@ export default function WatchPage() {
           <div className="flex flex-wrap gap-2">
             {STREAMING_SERVERS.map(s => (
               <button key={s.id} onClick={() => setActiveServer(s.id)}
-                className={activeServer === s.id ? 'server-btn-active' : 'server-btn'}>
+                className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${activeServer === s.id ? 'border-primary bg-primary/10 text-foreground font-semibold' : 'border-border/50 bg-secondary/40 text-muted-foreground hover:bg-secondary/60'}`}>
                 <span className={`inline-block w-2 h-2 rounded-full mr-1.5 ${activeServer === s.id ? 'bg-emerald-400' : 'bg-muted-foreground/40'}`} />
                 {s.name}
               </button>

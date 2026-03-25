@@ -1,24 +1,44 @@
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiPlay, FiPlus, FiStar, FiClock, FiCalendar, FiShare2, FiCheck, FiThumbsUp, FiThumbsDown, FiFlag } from 'react-icons/fi';
+import { FiPlay, FiPlus, FiStar, FiClock, FiCalendar, FiShare2, FiCheck, FiFlag } from 'react-icons/fi';
 import Navbar from '@/components/Navbar';
 import ContentRow from '@/components/ContentRow';
 import { useMovieDetail, useTVDetail } from '@/hooks/useTMDB';
-import { backdrop, img, GENRES } from '@/lib/tmdb';
+import { backdrop, img, GENRES, MOCK_MOVIES } from '@/lib/tmdb';
 import { useAuth } from '@/hooks/useAuth';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { toast } from 'sonner';
 
 export default function MovieDetail() {
   const { id } = useParams<{ id: string }>();
+  const location = useLocation();
   const movieId = Number(id) || 0;
-  const isTV = window.location.pathname.startsWith('/tv/');
-  const { data: movie, isLoading } = isTV ? useTVDetail(movieId) : useMovieDetail(movieId);
+  const isTV = location.pathname.startsWith('/tv/');
+
+  // Always call both hooks but only enable the relevant one
+  const movieQuery = useMovieDetail(isTV ? 0 : movieId);
+  const tvQuery = useTVDetail(isTV ? movieId : 0);
+  const { data: detail, isLoading } = isTV ? tvQuery : movieQuery;
+
   const { user } = useAuth();
   const { add, remove, isInWatchlist } = useWatchlist();
 
-  if (isLoading || !movie) {
+  // Fallback to mock data if API returns nothing
+  const mockFallback = MOCK_MOVIES.find(m => m.id === movieId);
+
+  const movie = detail || (mockFallback ? {
+    ...mockFallback,
+    tagline: '',
+    runtime: 120,
+    genres: mockFallback.genre_ids?.map(gid => ({ id: gid, name: GENRES[gid] || 'Unknown' })),
+    credits: { cast: [], crew: [] },
+    videos: { results: [] },
+    similar: { results: MOCK_MOVIES.filter(m => m.id !== movieId).slice(0, 8) },
+    recommendations: { results: [] },
+  } as any : null);
+
+  if (isLoading && !movie) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
@@ -29,10 +49,22 @@ export default function MovieDetail() {
     );
   }
 
+  if (!movie) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <div className="pt-16 flex flex-col items-center justify-center h-[80vh] gap-4">
+          <p className="text-muted-foreground">Movie not found</p>
+          <Link to="/" className="text-primary hover:underline">Go Home</Link>
+        </div>
+      </div>
+    );
+  }
+
   const title = movie.title || movie.name || 'Untitled';
   const year = (movie.release_date || movie.first_air_date || '').slice(0, 4);
-  const director = movie.credits?.crew?.find(c => c.job === 'Director');
-  const trailer = movie.videos?.results?.find(v => v.type === 'Trailer' && v.site === 'YouTube');
+  const director = movie.credits?.crew?.find((c: any) => c.job === 'Director');
+  const trailer = movie.videos?.results?.find((v: any) => v.type === 'Trailer' && v.site === 'YouTube');
   const cast = movie.credits?.cast?.slice(0, 12) || [];
   const type = isTV ? 'tv' : 'movie';
   const inList = user ? isInWatchlist(movieId, type) : false;
@@ -65,15 +97,17 @@ export default function MovieDetail() {
             {movie.tagline && <p className="text-muted-foreground italic mt-1">"{movie.tagline}"</p>}
 
             <div className="flex flex-wrap items-center gap-3 mt-4 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1 text-gold font-semibold"><FiStar /> {movie.vote_average?.toFixed(1)}</span>
+              {movie.vote_average > 0 && (
+                <span className="flex items-center gap-1 text-yellow-500 font-semibold"><FiStar /> {movie.vote_average?.toFixed(1)}</span>
+              )}
               {year && <span className="flex items-center gap-1"><FiCalendar size={14} /> {year}</span>}
               {movie.runtime && <span className="flex items-center gap-1"><FiClock size={14} /> {movie.runtime} min</span>}
-              <span className="badge-hd">HD</span>
-              {Number(movie.vote_average) >= 8 && <span className="badge-top">TOP</span>}
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary/20 text-primary">HD</span>
+              {Number(movie.vote_average) >= 8 && <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-yellow-500/20 text-yellow-500">TOP</span>}
             </div>
 
             <div className="flex flex-wrap gap-2 mt-4">
-              {movie.genres?.map(g => (
+              {movie.genres?.map((g: any) => (
                 <Link key={g.id} to={`/genre/${g.id}`}
                   className="px-3 py-1 rounded-full text-xs bg-secondary/80 text-secondary-foreground border border-border/30 hover:border-primary/40 transition-colors">
                   {g.name}
@@ -124,7 +158,7 @@ export default function MovieDetail() {
           <div className="mt-12">
             <h2 className="font-display text-2xl text-foreground mb-4">CAST</h2>
             <div className="carousel-scroll">
-              {cast.map(c => (
+              {cast.map((c: any) => (
                 <div key={c.id} className="w-28 flex-shrink-0 text-center">
                   <img src={img(c.profile_path, 'w185')} alt={c.name}
                     className="w-20 h-20 rounded-full object-cover mx-auto border-2 border-border/30"
