@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { tmdb, MOCK_MOVIES, type TMDBMovie, type TMDBDetail } from '@/lib/tmdb';
+import { tmdb, MOCK_MOVIES, GENRES, type TMDBMovie, type TMDBDetail } from '@/lib/tmdb';
 
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
