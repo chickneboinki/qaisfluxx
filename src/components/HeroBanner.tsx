@@ -10,7 +10,9 @@ interface Props {
 
 export default function HeroBanner({ movies }: Props) {
   const [current, setCurrent] = useState(0);
-  const featured = movies?.slice(0, 5) || [];
+  const featured = (movies || [])
+    .filter((item) => !item.media_type || item.media_type === 'movie' || item.media_type === 'tv')
+    .slice(0, 5);
 
   useEffect(() => {
     if (featured.length === 0) return;
