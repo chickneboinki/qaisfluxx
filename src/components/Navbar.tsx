@@ -23,6 +23,7 @@ export default function Navbar() {
 
   const navLinks = [
     { to: '/', label: 'Home' },
+    { to: '/search', label: 'Search' },
     { to: '/category/trending', label: 'Trending' },
     { to: '/category/anime', label: 'Anime' },
     { to: '/genre', label: 'Genres' },
