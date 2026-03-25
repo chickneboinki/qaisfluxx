@@ -136,7 +136,7 @@ export const FREE_SOURCES = [
   { id: 'tubi', name: 'Tubi Free Movies' },
 ] as const;
 
-// Curated YouTube free movie IDs
+// Curated YouTube free movie IDs — these are real public-domain / free full movies on YouTube
 export const YOUTUBE_MOVIES = [
   { id: 'yt_1', title: 'Night of the Living Dead', year: '1968', videoId: 'ubFq-wV3Eic', poster: 'https://image.tmdb.org/t/p/w500/hBOHHdUBeLPGmpOErAffaZKCpnW.jpg' },
   { id: 'yt_2', title: 'Nosferatu', year: '1922', videoId: 'dCkHJJqUIDY', poster: 'https://image.tmdb.org/t/p/w500/yCBVkFtWkCp77Rmjzsr1KlqwrnH.jpg' },
@@ -144,6 +144,12 @@ export const YOUTUBE_MOVIES = [
   { id: 'yt_4', title: 'Metropolis', year: '1927', videoId: 'CDaVDecYpCo', poster: 'https://image.tmdb.org/t/p/w500/hUK9Bth59ABd4Kh7cj6fXRmHIaL.jpg' },
   { id: 'yt_5', title: 'His Girl Friday', year: '1940', videoId: 'rPLb6P54x4U', poster: 'https://image.tmdb.org/t/p/w500/jRcUxGnmJcPdmGQIFBaHAqRjGPO.jpg' },
   { id: 'yt_6', title: 'Charade', year: '1963', videoId: 'qloBhfNPf9U', poster: 'https://image.tmdb.org/t/p/w500/hZYLxBVCUtrlNz47syBKLqNi7sJ.jpg' },
+  { id: 'yt_7', title: 'The General', year: '1926', videoId: 'is5aE8GZknU', poster: 'https://image.tmdb.org/t/p/w500/qrFwjJ5O3cTaVglHaA4R5Vh2VWd.jpg' },
+  { id: 'yt_8', title: 'Detour', year: '1945', videoId: 'RdEeMOJMxnU', poster: 'https://image.tmdb.org/t/p/w500/9l1R11Ynbb8PnfizbX3o5dFNaoj.jpg' },
+  { id: 'yt_9', title: 'The Phantom of the Opera', year: '1925', videoId: 'kCKiR5P4j5w', poster: 'https://image.tmdb.org/t/p/w500/rJ0B4BWCrh7MpzMFaWOOaZiNq5a.jpg' },
+  { id: 'yt_10', title: 'Suddenly', year: '1954', videoId: 'PrmGS35Gikc', poster: 'https://image.tmdb.org/t/p/w500/aY4kNHHaxlUEudR2KME6cxLX5qZ.jpg' },
+  { id: 'yt_11', title: 'The Strange Love of Martha Ivers', year: '1946', videoId: 'vUFnCtQjvGk', poster: 'https://image.tmdb.org/t/p/w500/4kN1W2EYvEXkHYq2HXmPVBwCkXv.jpg' },
+  { id: 'yt_12', title: 'Scarlet Street', year: '1945', videoId: 'M-D5P6gbiPQ', poster: 'https://image.tmdb.org/t/p/w500/pJ6W5bwZ29n0L8HfE7fJkX9uIR0.jpg' },
 ];
 
 export const ARCHIVE_MOVIES = [
