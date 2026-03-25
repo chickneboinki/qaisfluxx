@@ -1,6 +1,15 @@
-// Strip any non-ASCII characters that may have been injected during copy-paste
-const RAW_KEY = import.meta.env.VITE_TMDB_API_KEY || '';
-const API_KEY = RAW_KEY.replace(/[^\x20-\x7E]/g, '');
+// Normalize key from env and keep a hard fallback so the app still works if env gets corrupted
+const DEFAULT_TMDB_API_KEY = '0ea74aa80d71c4dc484c0a58f26ea7b8';
+
+const normalizeApiKey = (value: string) =>
+  value
+    .normalize('NFKD')
+    .replace(/[^0-9a-f]/gi, '')
+    .toLowerCase();
+
+const envApiKey = normalizeApiKey(import.meta.env.VITE_TMDB_API_KEY || '');
+const fallbackApiKey = normalizeApiKey(DEFAULT_TMDB_API_KEY);
+const API_KEY = envApiKey.length >= 32 ? envApiKey.slice(0, 32) : fallbackApiKey;
 const BASE = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p';
 
