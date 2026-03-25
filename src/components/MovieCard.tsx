@@ -7,9 +7,10 @@ interface Props {
   movie: TMDBMovie;
   index?: number;
   showRank?: boolean;
+  compact?: boolean;
 }
 
-export default function MovieCard({ movie, index = 0, showRank }: Props) {
+export default function MovieCard({ movie, index = 0, showRank, compact }: Props) {
   const title = movie.title || movie.name || 'Untitled';
   const year = (movie.release_date || movie.first_air_date || '').slice(0, 4);
   const mediaType = movie.media_type;
