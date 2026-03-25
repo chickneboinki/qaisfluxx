@@ -4,6 +4,7 @@ import { FiShuffle } from 'react-icons/fi';
 import Navbar from '@/components/Navbar';
 import HeroBanner from '@/components/HeroBanner';
 import ContentRow from '@/components/ContentRow';
+import FreeContentRow from '@/components/FreeContentRow';
 import {
   useTrending, useTopRatedMovies, useTopRatedTV,
   useNowPlaying, useAnime, useBollywood, useKDrama,
@@ -42,7 +43,8 @@ export default function Index() {
   const { data: history } = useWatchHistory();
   const navigate = useNavigate();
 
-  // Convert watchlist/history to TMDBMovie format
+  const layout = localStorage.getItem('sv-layout') || 'rows';
+
   const watchlistMovies: TMDBMovie[] = (watchlist || []).map(w => ({
     id: w.tmdb_id, title: w.title || 'Untitled', poster_path: w.poster_path || null,
     backdrop_path: null, overview: '', vote_average: 0, genre_ids: [], popularity: 0, media_type: w.media_type,
@@ -53,17 +55,12 @@ export default function Index() {
     backdrop_path: null, overview: '', vote_average: 0, genre_ids: [], popularity: 0, media_type: h.media_type,
   }));
 
-  // YouTube and Archive as TMDBMovie-like items
-  const ytMovies: TMDBMovie[] = YOUTUBE_MOVIES.map(y => ({
-    id: Number(y.id.replace('yt_', '9000')), title: y.title, poster_path: null,
-    backdrop_path: null, overview: `Free on YouTube (${y.year})`, vote_average: 7, genre_ids: [], popularity: 50,
-    release_date: y.year, media_type: 'movie',
+  // Free content mapped for FreeContentRow
+  const ytFree = YOUTUBE_MOVIES.map(y => ({
+    title: y.title, year: y.year, videoId: y.videoId, poster: y.poster, source: 'youtube' as const,
   }));
-
-  const archiveMovies: TMDBMovie[] = ARCHIVE_MOVIES.map(a => ({
-    id: Number(a.id.replace('ar_', '8000')), title: a.title, poster_path: null,
-    backdrop_path: null, overview: `Public domain classic (${a.year})`, vote_average: 6.5, genre_ids: [], popularity: 30,
-    release_date: a.year, media_type: 'movie',
+  const archiveFree = ARCHIVE_MOVIES.map(a => ({
+    title: a.title, year: a.year, videoId: a.identifier, poster: a.poster, source: 'archive' as const,
   }));
 
   const randomMovie = () => {
@@ -78,7 +75,6 @@ export default function Index() {
       <HeroBanner movies={trending.data} />
 
       <div className="-mt-20 relative z-10">
-        {/* Random Movie Button */}
         <div className="px-4 sm:px-6 mb-6">
           <button onClick={randomMovie}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary/10 border border-primary/30 text-primary font-semibold hover:bg-primary/20 transition-colors">
@@ -99,16 +95,15 @@ export default function Index() {
           <ContentRow title="📌 My List" movies={watchlistMovies} />
         )}
 
+        {/* Free Movies — YouTube & Archive */}
+        <FreeContentRow title="🎥 YouTube Movies (Free)" movies={ytFree} />
+        <FreeContentRow title="🎞️ Classic & Free Movies" movies={archiveFree} />
+
         <ContentRow title="🎌 Anime" movies={anime.data} isLoading={anime.isLoading} />
         <ContentRow title="🇮🇳 Bollywood" movies={bollywood.data} isLoading={bollywood.isLoading} />
         <ContentRow title="🇰🇷 K-Drama" movies={kDrama.data} isLoading={kDrama.isLoading} />
         <ContentRow title="💎 Hidden Gems" movies={hidden.data} isLoading={hidden.isLoading} />
 
-        {/* Free sources */}
-        {ytMovies.length > 0 && <ContentRow title="🎥 YouTube Movies (Free)" movies={ytMovies} />}
-        {archiveMovies.length > 0 && <ContentRow title="🎞️ Classic & Free Movies" movies={archiveMovies} />}
-
-        {/* Genre rows */}
         <ContentRow title="💥 Action" movies={action.data} isLoading={action.isLoading} />
         <ContentRow title="😂 Comedy" movies={comedy.data} isLoading={comedy.isLoading} />
         <ContentRow title="😱 Horror" movies={horror.data} isLoading={horror.isLoading} />
@@ -117,7 +112,6 @@ export default function Index() {
         <ContentRow title="🎓 Documentary" movies={documentary.data} isLoading={documentary.isLoading} />
         <ContentRow title="🔪 Thriller" movies={thriller.data} isLoading={thriller.isLoading} />
 
-        {/* Decade rows */}
         <ContentRow title="📼 Best of the 80s" movies={best80s.data} isLoading={best80s.isLoading} />
         <ContentRow title="📟 Best of the 90s" movies={best90s.data} isLoading={best90s.isLoading} />
         <ContentRow title="💿 Best of the 2000s" movies={best2000s.data} isLoading={best2000s.isLoading} />
