@@ -45,7 +45,7 @@ function GenreContent({ genreId }: { genreId: string }) {
           </div>
         ) : (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap gap-4">
-            {data?.map((m, i) => <MovieCard key={m.id} movie={m} index={i} />)}
+            {data?.filter((m) => !m.media_type || m.media_type === 'movie' || m.media_type === 'tv').map((m, i) => <MovieCard key={m.id} movie={m} index={i} />)}
           </motion.div>
         )}
       </div>

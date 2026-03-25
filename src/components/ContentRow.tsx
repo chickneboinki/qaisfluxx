@@ -43,7 +43,9 @@ export default function ContentRow({ title, movies, isLoading, showRank }: Props
       <div ref={scrollRef} className="carousel-scroll px-4 sm:px-6">
         {isLoading
           ? Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)
-          : movies?.map((m, i) => <MovieCard key={m.id} movie={m} index={i} showRank={showRank} />)
+          : movies
+              ?.filter((m) => !m.media_type || m.media_type === 'movie' || m.media_type === 'tv')
+              .map((m, i) => <MovieCard key={m.id} movie={m} index={i} showRank={showRank} />)
         }
       </div>
     </section>
