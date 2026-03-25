@@ -115,7 +115,7 @@ export const useTVDetail = (id: number) =>
           return {
             ...fallback,
             name: fallback.name || fallback.title,
-            genres: fallback.genre_ids.map((gid) => ({ id: gid, name: String(gid) })),
+            genres: fallback.genre_ids.map((gid) => ({ id: gid, name: GENRES[gid] || 'Unknown' })),
             number_of_seasons: 1,
             seasons: [{ season_number: 1, name: 'Season 1', episode_count: 24, poster_path: fallback.poster_path }],
             credits: { cast: [], crew: [] },
