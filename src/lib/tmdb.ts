@@ -1,4 +1,6 @@
-const API_KEY = import.meta.env.VITE_TMDB_API_KEY || '';
+// Strip any non-ASCII characters that may have been injected during copy-paste
+const RAW_KEY = import.meta.env.VITE_TMDB_API_KEY || '';
+const API_KEY = RAW_KEY.replace(/[^\x20-\x7E]/g, '');
 const BASE = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p';
 
