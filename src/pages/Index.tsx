@@ -67,7 +67,9 @@ export default function Index() {
     const all = (trending.data || MOCK_MOVIES).filter(m => !m.media_type || m.media_type === 'movie' || m.media_type === 'tv');
     if (!all.length) return;
     const pick = all[Math.floor(Math.random() * all.length)];
-    const type = pick.media_type === 'tv' ? 'tv' : pick.first_air_date ? 'tv' : 'movie';
+    const type = pick.media_type === 'tv' || (!pick.media_type && (Boolean(pick.first_air_date) || (Boolean(pick.name) && !pick.title)))
+      ? 'tv'
+      : 'movie';
     navigate(`/${type}/${pick.id}`);
   };
 
