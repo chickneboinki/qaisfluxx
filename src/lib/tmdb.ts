@@ -176,10 +176,14 @@ export const YOUTUBE_MOVIES = [
 ];
 
 export const ARCHIVE_MOVIES = [
-  { id: 'ar_1', title: 'D.O.A.', year: '1950', identifier: 'DOA1950', poster: 'https://image.tmdb.org/t/p/w500/8nnaxPpQJLq3dGzFfCNh8xhNIBs.jpg' },
-  { id: 'ar_2', title: 'The Little Shop of Horrors', year: '1960', identifier: 'TheLittleShopOfHorrors', poster: 'https://image.tmdb.org/t/p/w500/arTrVajFKxfr7ROvbXhiN49VCvQ.jpg' },
-  { id: 'ar_3', title: 'Plan 9 from Outer Space', year: '1959', identifier: 'Plan_9_from_Outer_Space_1959', poster: 'https://image.tmdb.org/t/p/w500/sZ8fIsFvE0DlMZgsJbadHVTcOJm.jpg' },
-  { id: 'ar_4', title: 'Carnival of Souls', year: '1962', identifier: 'CarnivalOfSouls', poster: 'https://image.tmdb.org/t/p/w500/gxoKjlCRhSKlIkG0f5FUbKCsQDz.jpg' },
+  { id: 'ar_1', title: 'D.O.A.', year: '1950', identifier: 'DOA1950', poster: 'https://archive.org/services/img/DOA1950' },
+  { id: 'ar_2', title: 'The Little Shop of Horrors', year: '1960', identifier: 'TheLittleShopOfHorrors', poster: 'https://archive.org/services/img/TheLittleShopOfHorrors' },
+  { id: 'ar_3', title: 'Plan 9 from Outer Space', year: '1959', identifier: 'Plan_9_from_Outer_Space_1959', poster: 'https://archive.org/services/img/Plan_9_from_Outer_Space_1959' },
+  { id: 'ar_4', title: 'Carnival of Souls', year: '1962', identifier: 'CarnivalOfSouls', poster: 'https://archive.org/services/img/CarnivalOfSouls' },
+  { id: 'ar_5', title: 'Voyage to the Bottom of the Sea', year: '1961', identifier: 'voyage_to_the_bottom_of_the_sea', poster: 'https://archive.org/services/img/voyage_to_the_bottom_of_the_sea' },
+  { id: 'ar_6', title: 'The Iron Mask', year: '1929', identifier: 'the_iron_mask', poster: 'https://archive.org/services/img/the_iron_mask' },
+  { id: 'ar_7', title: 'Gulliver\'s Travels', year: '1939', identifier: 'GulliversTravels1939', poster: 'https://archive.org/services/img/GulliversTravels1939' },
+  { id: 'ar_8', title: 'The Phantom of the Opera', year: '1925', identifier: 'phantom_of_the_opera', poster: 'https://archive.org/services/img/phantom_of_the_opera' },
 ];
 
 export const MOCK_MOVIES: TMDBMovie[] = [
