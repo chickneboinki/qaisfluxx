@@ -7,7 +7,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
-const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL || '';
+const ADMIN_EMAILS = [
+  'qbirch@dcawildcats.org',
+  'cweekly@dcawildcats.org',
+  ...(import.meta.env.VITE_ADMIN_EMAIL ? [import.meta.env.VITE_ADMIN_EMAIL] : []),
+];
+
+const isAdmin = (email?: string) => !!email && ADMIN_EMAILS.some(e => e.toLowerCase() === email.toLowerCase());
 
 export default function AdminPage() {
   const { user, loading: authLoading } = useAuth();
@@ -19,14 +25,14 @@ export default function AdminPage() {
   const [staffPick, setStaffPick] = useState({ tmdb_id: '', title: '', note: '' });
 
   useEffect(() => {
-    if (!authLoading && (!user || user.email !== ADMIN_EMAIL)) {
+    if (!authLoading && (!user || !isAdmin(user.email))) {
       navigate('/');
       toast.error('Admin access denied');
     }
   }, [user, authLoading, navigate]);
 
   useEffect(() => {
-    if (!user || user.email !== ADMIN_EMAIL) return;
+    if (!user || !isAdmin(user.email)) return;
     Promise.all([
       supabase.from('watchlist').select('id', { count: 'exact', head: true }),
       supabase.from('watch_history').select('id', { count: 'exact', head: true }),
