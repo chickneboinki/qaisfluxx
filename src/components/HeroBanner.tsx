@@ -28,7 +28,9 @@ export default function HeroBanner({ movies }: Props) {
   }
 
   const title = movie.title || movie.name || 'Untitled';
-  const type = movie.media_type === 'tv' ? 'tv' : movie.media_type === 'movie' ? 'movie' : movie.first_air_date ? 'tv' : 'movie';
+  const type = movie.media_type === 'tv' || (!movie.media_type && (Boolean(movie.first_air_date) || (Boolean(movie.name) && !movie.title)))
+    ? 'tv'
+    : 'movie';
 
   return (
     <div className="relative h-[70vh] sm:h-[80vh] overflow-hidden">
