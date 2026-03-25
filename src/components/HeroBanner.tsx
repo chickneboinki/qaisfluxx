@@ -10,7 +10,9 @@ interface Props {
 
 export default function HeroBanner({ movies }: Props) {
   const [current, setCurrent] = useState(0);
-  const featured = movies?.slice(0, 5) || [];
+  const featured = (movies || [])
+    .filter((item) => !item.media_type || item.media_type === 'movie' || item.media_type === 'tv')
+    .slice(0, 5);
 
   useEffect(() => {
     if (featured.length === 0) return;
@@ -26,7 +28,7 @@ export default function HeroBanner({ movies }: Props) {
   }
 
   const title = movie.title || movie.name || 'Untitled';
-  const type = movie.media_type === 'tv' || movie.name ? 'tv' : 'movie';
+  const type = movie.media_type === 'tv' ? 'tv' : movie.media_type === 'movie' ? 'movie' : movie.first_air_date ? 'tv' : 'movie';
 
   return (
     <div className="relative h-[70vh] sm:h-[80vh] overflow-hidden">

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { tmdb, MOCK_MOVIES, type TMDBMovie, type TMDBDetail } from '@/lib/tmdb';
+import { tmdb, MOCK_MOVIES, GENRES, type TMDBMovie, type TMDBDetail } from '@/lib/tmdb';
 
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
@@ -9,7 +9,12 @@ function useTMDBQuery(key: string[], fn: () => Promise<TMDBMovie[]>) {
     queryFn: async () => {
       try {
         const result = await fn();
-        return result && result.length > 0 ? result : MOCK_MOVIES;
+        const playable = (result || []).filter((item) => {
+          const mediaType = item.media_type;
+          if (mediaType && mediaType !== 'movie' && mediaType !== 'tv') return false;
+          return Boolean(item.id) && Boolean(item.title || item.name || item.poster_path || item.backdrop_path);
+        });
+        return playable.length > 0 ? playable : MOCK_MOVIES;
       } catch {
         return MOCK_MOVIES;
       }
@@ -57,7 +62,18 @@ export const useByGenre = (genreId: string) =>
 export const useSearch = (query: string) =>
   useQuery({
     queryKey: ['search', query],
-    queryFn: () => tmdb.search(query),
+    queryFn: async () => {
+      try {
+        const result = await tmdb.search(query);
+        return (result || []).filter((item) => {
+          const mediaType = item.media_type;
+          if (mediaType && mediaType !== 'movie' && mediaType !== 'tv') return false;
+          return Boolean(item.poster_path) && Boolean(item.title || item.name);
+        });
+      } catch {
+        return [];
+      }
+    },
     enabled: query.length > 1,
     staleTime: 1000 * 60 * 5,
   });
@@ -65,7 +81,24 @@ export const useSearch = (query: string) =>
 export const useMovieDetail = (id: number) =>
   useQuery({
     queryKey: ['movie', id],
-    queryFn: () => tmdb.movieDetail(id),
+    queryFn: async () => {
+      try {
+        return await tmdb.movieDetail(id);
+      } catch {
+        const fallback = MOCK_MOVIES.find((m) => m.id === id);
+        if (fallback) {
+          return {
+            ...fallback,
+            genres: fallback.genre_ids.map((gid) => ({ id: gid, name: GENRES[gid] || 'Unknown' })),
+            credits: { cast: [], crew: [] },
+            videos: { results: [] },
+            similar: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
+            recommendations: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
+          } as TMDBDetail;
+        }
+        throw new Error('Movie not found');
+      }
+    },
     enabled: id > 0,
     staleTime: 1000 * 60 * 30,
   });
@@ -73,7 +106,27 @@ export const useMovieDetail = (id: number) =>
 export const useTVDetail = (id: number) =>
   useQuery({
     queryKey: ['tv', id],
-    queryFn: () => tmdb.tvDetail(id),
+    queryFn: async () => {
+      try {
+        return await tmdb.tvDetail(id);
+      } catch {
+        const fallback = MOCK_MOVIES.find((m) => m.id === id);
+        if (fallback) {
+          return {
+            ...fallback,
+            name: fallback.name || fallback.title,
+            genres: fallback.genre_ids.map((gid) => ({ id: gid, name: GENRES[gid] || 'Unknown' })),
+            number_of_seasons: 1,
+            seasons: [{ season_number: 1, name: 'Season 1', episode_count: 24, poster_path: fallback.poster_path }],
+            credits: { cast: [], crew: [] },
+            videos: { results: [] },
+            similar: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
+            recommendations: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
+          } as TMDBDetail;
+        }
+        throw new Error('TV show not found');
+      }
+    },
     enabled: id > 0,
     staleTime: 1000 * 60 * 30,
   });

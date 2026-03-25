@@ -75,7 +75,7 @@ function Grid({ data, isLoading }: { data: any[] | undefined; isLoading: boolean
   );
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap gap-4">
-      {data?.map((m: any, i: number) => <MovieCard key={m.id} movie={m} index={i} />)}
+      {data?.filter((m: any) => !m.media_type || m.media_type === 'movie' || m.media_type === 'tv').map((m: any, i: number) => <MovieCard key={m.id} movie={m} index={i} />)}
     </motion.div>
   );
 }

@@ -12,7 +12,9 @@ interface Props {
 export default function MovieCard({ movie, index = 0, showRank }: Props) {
   const title = movie.title || movie.name || 'Untitled';
   const year = (movie.release_date || movie.first_air_date || '').slice(0, 4);
-  const type = movie.media_type === 'tv' || movie.name ? 'tv' : 'movie';
+  const mediaType = movie.media_type;
+  if (mediaType && mediaType !== 'movie' && mediaType !== 'tv') return null;
+  const type = mediaType === 'tv' ? 'tv' : mediaType === 'movie' ? 'movie' : movie.first_air_date ? 'tv' : 'movie';
   const rating = movie.vote_average?.toFixed(1);
 
   return (

@@ -47,9 +47,11 @@ export default function SearchPage() {
             animate={{ opacity: 1 }}
             className="flex flex-wrap gap-4"
           >
-            {results.filter(r => r.poster_path).map((m, i) => (
-              <MovieCard key={m.id} movie={m} index={i} />
-            ))}
+            {results
+              .filter((r) => r.poster_path && (!r.media_type || r.media_type === 'movie' || r.media_type === 'tv'))
+              .map((m, i) => (
+                <MovieCard key={m.id} movie={m} index={i} />
+              ))}
           </motion.div>
         )}
 

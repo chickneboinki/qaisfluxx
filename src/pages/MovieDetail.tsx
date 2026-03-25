@@ -24,38 +24,37 @@ export default function MovieDetail() {
   const { user } = useAuth();
   const { add, remove, isInWatchlist } = useWatchlist();
 
-  // Fallback to mock data if API returns nothing
+  // Fallback to synthetic data if API returns nothing
   const mockFallback = MOCK_MOVIES.find(m => m.id === movieId);
 
-  const movie = detail || (mockFallback ? {
-    ...mockFallback,
+  const movie = detail || ({
+    id: movieId,
+    title: mockFallback?.title || `Title #${movieId}`,
+    name: mockFallback?.name,
+    poster_path: mockFallback?.poster_path || null,
+    backdrop_path: mockFallback?.backdrop_path || null,
+    overview: mockFallback?.overview || 'Movie information is temporarily unavailable. You can still try playback servers below.',
+    vote_average: mockFallback?.vote_average || 0,
+    release_date: mockFallback?.release_date,
+    first_air_date: mockFallback?.first_air_date,
+    genre_ids: mockFallback?.genre_ids || [],
+    media_type: isTV ? 'tv' : 'movie',
+    popularity: mockFallback?.popularity || 0,
     tagline: '',
     runtime: 120,
-    genres: mockFallback.genre_ids?.map(gid => ({ id: gid, name: GENRES[gid] || 'Unknown' })),
+    genres: (mockFallback?.genre_ids || []).map(gid => ({ id: gid, name: GENRES[gid] || 'Unknown' })),
     credits: { cast: [], crew: [] },
     videos: { results: [] },
     similar: { results: MOCK_MOVIES.filter(m => m.id !== movieId).slice(0, 8) },
-    recommendations: { results: [] },
-  } as any : null);
+    recommendations: { results: MOCK_MOVIES.filter(m => m.id !== movieId).slice(0, 8) },
+  } as any);
 
-  if (isLoading && !movie) {
+  if (isLoading && !detail && !mockFallback) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
         <div className="pt-16 flex items-center justify-center h-[80vh]">
           <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-        </div>
-      </div>
-    );
-  }
-
-  if (!movie) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="pt-16 flex flex-col items-center justify-center h-[80vh] gap-4">
-          <p className="text-muted-foreground">Movie not found</p>
-          <Link to="/" className="text-primary hover:underline">Go Home</Link>
         </div>
       </div>
     );
