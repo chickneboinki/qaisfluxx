@@ -9,7 +9,12 @@ function useTMDBQuery(key: string[], fn: () => Promise<TMDBMovie[]>) {
     queryFn: async () => {
       try {
         const result = await fn();
-        return result && result.length > 0 ? result : MOCK_MOVIES;
+        const playable = (result || []).filter((item) => {
+          const mediaType = item.media_type;
+          if (mediaType && mediaType !== 'movie' && mediaType !== 'tv') return false;
+          return Boolean(item.id) && Boolean(item.title || item.name || item.poster_path || item.backdrop_path);
+        });
+        return playable.length > 0 ? playable : MOCK_MOVIES;
       } catch {
         return MOCK_MOVIES;
       }
