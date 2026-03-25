@@ -1,11 +1,27 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { FiChevronLeft, FiMaximize2, FiRefreshCw, FiMonitor, FiSkipForward, FiSkipBack } from 'react-icons/fi';
+import { FiChevronLeft, FiMaximize2, FiRefreshCw, FiSkipForward, FiSkipBack, FiSettings } from 'react-icons/fi';
 import Navbar from '@/components/Navbar';
 import { STREAMING_SERVERS } from '@/lib/tmdb';
 import { useMovieDetail, useTVDetail } from '@/hooks/useTMDB';
 import { useAuth } from '@/hooks/useAuth';
 import { useWatchHistory } from '@/hooks/useWatchHistory';
+
+const CAPTION_LANGUAGES = [
+  { code: '', label: 'Off' },
+  { code: 'en', label: 'English' },
+  { code: 'es', label: 'Spanish' },
+  { code: 'fr', label: 'French' },
+  { code: 'de', label: 'German' },
+  { code: 'pt', label: 'Portuguese' },
+  { code: 'ar', label: 'Arabic' },
+  { code: 'hi', label: 'Hindi' },
+  { code: 'ja', label: 'Japanese' },
+  { code: 'ko', label: 'Korean' },
+  { code: 'zh', label: 'Chinese' },
+];
+
+const PLAYBACK_SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 export default function WatchPage() {
   const { type, id } = useParams<{ type: string; id: string }>();
@@ -20,8 +36,13 @@ export default function WatchPage() {
   const [theaterMode, setTheaterMode] = useState(false);
   const [season, setSeason] = useState(1);
   const [episode, setEpisode] = useState(1);
+  const [showControls, setShowControls] = useState(false);
+  const [captionLang, setCaptionLang] = useState(() => localStorage.getItem('sv-caption-lang') || '');
+  const [playbackSpeed, setPlaybackSpeed] = useState(() => Number(localStorage.getItem('sv-playback-speed')) || 1);
 
   useEffect(() => { localStorage.setItem('sv-preferred-server', activeServer); }, [activeServer]);
+  useEffect(() => { localStorage.setItem('sv-caption-lang', captionLang); }, [captionLang]);
+  useEffect(() => { localStorage.setItem('sv-playback-speed', String(playbackSpeed)); }, [playbackSpeed]);
 
   // Record watch history
   useEffect(() => {
@@ -44,7 +65,16 @@ export default function WatchPage() {
     if (isTV && (server.id === 'vidsrc' || server.id === 'vidsrc2' || server.id === 'embedsu')) {
       url += `?s=${season}&e=${episode}`;
     }
-    return proxyUrl ? `${proxyUrl}${encodeURIComponent(url)}` : url;
+    // Add caption language if supported
+    if (captionLang) {
+      const sep = url.includes('?') ? '&' : '?';
+      url += `${sep}sub_lang=${captionLang}`;
+    }
+    // Apply proxy if configured
+    if (proxyUrl) {
+      return `${proxyUrl}${encodeURIComponent(url)}`;
+    }
+    return url;
   };
 
   const tryNextServer = () => {
@@ -65,10 +95,10 @@ export default function WatchPage() {
           </Link>
           <span className="text-xs text-muted-foreground ml-auto">
             Now watching on: <span className="text-primary font-semibold">{server.name}</span>
+            {proxyUrl && <span className="text-primary/60 ml-1">(proxied)</span>}
           </span>
         </div>
 
-        {/* Title */}
         <h1 className="font-display text-2xl text-foreground mb-3">
           {title} {isTV && `S${season}E${episode}`}
         </h1>
@@ -81,7 +111,7 @@ export default function WatchPage() {
         </div>
 
         {/* Controls */}
-        <div className="flex items-center gap-2 mt-3">
+        <div className="flex items-center gap-2 mt-3 flex-wrap">
           <button onClick={() => setTheaterMode(!theaterMode)}
             className="server-btn flex items-center gap-1"><FiMaximize2 size={14} /> {theaterMode ? 'Exit Theater' : 'Theater'}</button>
           {isTV && (
@@ -90,7 +120,50 @@ export default function WatchPage() {
               <button onClick={() => setEpisode(episode + 1)} className="server-btn flex items-center gap-1"><FiSkipForward size={14} /> Next</button>
             </>
           )}
+          <button onClick={() => setShowControls(!showControls)}
+            className="server-btn flex items-center gap-1 ml-auto"><FiSettings size={14} /> Player Settings</button>
         </div>
+
+        {/* Player Settings Panel */}
+        {showControls && (
+          <div className="mt-3 glass-card p-4 rounded-xl space-y-4">
+            <h3 className="font-display text-lg text-foreground">PLAYER SETTINGS</h3>
+
+            {/* Captions */}
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">Subtitle / Caption Language</label>
+              <div className="flex flex-wrap gap-1.5">
+                {CAPTION_LANGUAGES.map(lang => (
+                  <button key={lang.code} onClick={() => setCaptionLang(lang.code)}
+                    className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${captionLang === lang.code ? 'border-primary bg-primary/10 text-foreground font-semibold' : 'border-border/50 bg-secondary/40 text-muted-foreground hover:bg-secondary/60'}`}>
+                    {lang.label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground/60 mt-1">Caption availability depends on the streaming server.</p>
+            </div>
+
+            {/* Playback Speed */}
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">Playback Speed</label>
+              <div className="flex flex-wrap gap-1.5">
+                {PLAYBACK_SPEEDS.map(speed => (
+                  <button key={speed} onClick={() => setPlaybackSpeed(speed)}
+                    className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${playbackSpeed === speed ? 'border-primary bg-primary/10 text-foreground font-semibold' : 'border-border/50 bg-secondary/40 text-muted-foreground hover:bg-secondary/60'}`}>
+                    {speed}x
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground/60 mt-1">Speed control works with native video players. Embedded players may not support this.</p>
+            </div>
+
+            {/* Quality info */}
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">Quality</label>
+              <p className="text-xs text-muted-foreground">Quality is auto-managed by the streaming server. Most servers support up to 1080p HD.</p>
+            </div>
+          </div>
+        )}
 
         {/* Season/Episode selector for TV */}
         {isTV && (

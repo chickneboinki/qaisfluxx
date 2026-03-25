@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index";
 import MovieDetail from "./pages/MovieDetail";
 import WatchPage from "./pages/WatchPage";
+import YouTubeWatchPage from "./pages/YouTubeWatchPage";
 import SearchPage from "./pages/SearchPage";
 import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -29,6 +30,7 @@ const App = () => (
           <Route path="/movie/:id" element={<MovieDetail />} />
           <Route path="/tv/:id" element={<MovieDetail />} />
           <Route path="/watch/:type/:id" element={<WatchPage />} />
+          <Route path="/free/:videoId" element={<YouTubeWatchPage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/profile" element={<ProfilePage />} />
