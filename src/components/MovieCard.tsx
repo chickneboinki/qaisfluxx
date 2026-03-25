@@ -14,7 +14,9 @@ export default function MovieCard({ movie, index = 0, showRank }: Props) {
   const year = (movie.release_date || movie.first_air_date || '').slice(0, 4);
   const mediaType = movie.media_type;
   if (mediaType && mediaType !== 'movie' && mediaType !== 'tv') return null;
-  const type = mediaType === 'tv' ? 'tv' : mediaType === 'movie' ? 'movie' : movie.first_air_date ? 'tv' : 'movie';
+  const type = mediaType === 'tv' || (!mediaType && (Boolean(movie.first_air_date) || (Boolean(movie.name) && !movie.title)))
+    ? 'tv'
+    : 'movie';
   const rating = movie.vote_average?.toFixed(1);
 
   return (
