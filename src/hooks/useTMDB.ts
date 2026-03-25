@@ -62,7 +62,18 @@ export const useByGenre = (genreId: string) =>
 export const useSearch = (query: string) =>
   useQuery({
     queryKey: ['search', query],
-    queryFn: () => tmdb.search(query),
+    queryFn: async () => {
+      try {
+        const result = await tmdb.search(query);
+        return (result || []).filter((item) => {
+          const mediaType = item.media_type;
+          if (mediaType && mediaType !== 'movie' && mediaType !== 'tv') return false;
+          return Boolean(item.poster_path) && Boolean(item.title || item.name);
+        });
+      } catch {
+        return [];
+      }
+    },
     enabled: query.length > 1,
     staleTime: 1000 * 60 * 5,
   });
