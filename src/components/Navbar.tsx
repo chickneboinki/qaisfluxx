@@ -27,7 +27,7 @@ export default function Navbar() {
     { to: '/category/trending', label: 'Trending' },
     { to: '/category/anime', label: 'Anime' },
     { to: '/genre', label: 'Genres' },
-    { to: '/category/bollywood', label: 'Bollywood' },
+    { to: '/youtube', label: 'YouTube' },
     { to: '/category/kdrama', label: 'K-Drama' },
   ];
 

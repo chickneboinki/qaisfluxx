@@ -25,7 +25,7 @@ export default function MovieCard({ movie, index = 0, showRank, compact }: Props
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05, duration: 0.3 }}
-      className="relative group w-[160px] sm:w-[180px]"
+      className={`relative group ${compact ? 'w-[120px]' : 'w-[160px] sm:w-[180px]'}`}
     >
       <Link to={`/${type}/${movie.id}`}>
         <div className="relative aspect-[2/3] rounded-lg overflow-hidden glass-card-hover">
