@@ -1,56 +1,64 @@
 import { useQuery } from '@tanstack/react-query';
-import { tmdb, MOCK_MOVIES, type TMDBMovie } from '@/lib/tmdb';
+import { tmdb, MOCK_MOVIES, type TMDBMovie, type TMDBDetail } from '@/lib/tmdb';
 
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
-function useTMDBQuery(key: string[], fn: () => Promise<TMDBMovie[]>, fallback: TMDBMovie[]) {
+function useTMDBQuery(key: string[], fn: () => Promise<TMDBMovie[]>) {
   return useQuery({
     queryKey: key,
-    queryFn: fn,
-    enabled: !!API_KEY,
+    queryFn: async () => {
+      try {
+        const result = await fn();
+        return result && result.length > 0 ? result : MOCK_MOVIES;
+      } catch {
+        return MOCK_MOVIES;
+      }
+    },
+    enabled: true,
     staleTime: 1000 * 60 * 10,
-    placeholderData: fallback as TMDBMovie[],
+    retry: 1,
+    initialData: API_KEY ? undefined : MOCK_MOVIES,
   });
 }
 
 export const useTrending = () =>
-  useTMDBQuery(['trending'], () => tmdb.trending(), MOCK_MOVIES);
+  useTMDBQuery(['trending'], () => tmdb.trending());
 
 export const useTopRatedMovies = () =>
-  useTMDBQuery(['topRatedMovies'], () => tmdb.topRatedMovies(), MOCK_MOVIES);
+  useTMDBQuery(['topRatedMovies'], () => tmdb.topRatedMovies());
 
 export const useTopRatedTV = () =>
-  useTMDBQuery(['topRatedTV'], () => tmdb.topRatedTV(), MOCK_MOVIES);
+  useTMDBQuery(['topRatedTV'], () => tmdb.topRatedTV());
 
 export const useNowPlaying = () =>
-  useTMDBQuery(['nowPlaying'], () => tmdb.nowPlaying(), MOCK_MOVIES);
+  useTMDBQuery(['nowPlaying'], () => tmdb.nowPlaying());
 
 export const usePopular = () =>
-  useTMDBQuery(['popular'], () => tmdb.popular(), MOCK_MOVIES);
+  useTMDBQuery(['popular'], () => tmdb.popular());
 
 export const useAnime = () =>
-  useTMDBQuery(['anime'], () => tmdb.anime(), MOCK_MOVIES);
+  useTMDBQuery(['anime'], () => tmdb.anime());
 
 export const useBollywood = () =>
-  useTMDBQuery(['bollywood'], () => tmdb.bollywood(), MOCK_MOVIES);
+  useTMDBQuery(['bollywood'], () => tmdb.bollywood());
 
 export const useKDrama = () =>
-  useTMDBQuery(['kDrama'], () => tmdb.kDrama(), MOCK_MOVIES);
+  useTMDBQuery(['kDrama'], () => tmdb.kDrama());
 
 export const useHiddenGems = () =>
-  useTMDBQuery(['hiddenGems'], () => tmdb.hiddenGems(), MOCK_MOVIES);
+  useTMDBQuery(['hiddenGems'], () => tmdb.hiddenGems());
 
 export const useByDecade = (decade: number) =>
-  useTMDBQuery(['decade', String(decade)], () => tmdb.byDecade(decade), MOCK_MOVIES);
+  useTMDBQuery(['decade', String(decade)], () => tmdb.byDecade(decade));
 
 export const useByGenre = (genreId: string) =>
-  useTMDBQuery(['genre', genreId], () => tmdb.byGenre(genreId), MOCK_MOVIES);
+  useTMDBQuery(['genre', genreId], () => tmdb.byGenre(genreId));
 
 export const useSearch = (query: string) =>
   useQuery({
     queryKey: ['search', query],
     queryFn: () => tmdb.search(query),
-    enabled: !!API_KEY && query.length > 1,
+    enabled: query.length > 1,
     staleTime: 1000 * 60 * 5,
   });
 
@@ -58,7 +66,7 @@ export const useMovieDetail = (id: number) =>
   useQuery({
     queryKey: ['movie', id],
     queryFn: () => tmdb.movieDetail(id),
-    enabled: !!API_KEY && id > 0,
+    enabled: id > 0,
     staleTime: 1000 * 60 * 30,
   });
 
@@ -66,6 +74,6 @@ export const useTVDetail = (id: number) =>
   useQuery({
     queryKey: ['tv', id],
     queryFn: () => tmdb.tvDetail(id),
-    enabled: !!API_KEY && id > 0,
+    enabled: id > 0,
     staleTime: 1000 * 60 * 30,
   });
