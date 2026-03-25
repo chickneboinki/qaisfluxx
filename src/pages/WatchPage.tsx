@@ -86,12 +86,29 @@ export default function WatchPage() {
   }, [movieId, activeServer, resolvedType]);
 
   const toggleFullscreen = useCallback(async () => {
-    if (!playerContainerRef.current) return;
+    const el = playerContainerRef.current;
+    if (!el) return;
     try {
-      if (!document.fullscreenElement) {
-        await playerContainerRef.current.requestFullscreen();
+      const doc = document as any;
+      const isFS = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
+      if (!isFS) {
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if ((el as any).webkitRequestFullscreen) (el as any).webkitRequestFullscreen();
+        else if ((el as any).webkitEnterFullscreen) (el as any).webkitEnterFullscreen();
+        else if ((el as any).mozRequestFullScreen) (el as any).mozRequestFullScreen();
+        else if ((el as any).msRequestFullscreen) (el as any).msRequestFullscreen();
+        else {
+          // iOS fallback: try the iframe directly
+          const iframe = el.querySelector('iframe');
+          if (iframe && (iframe as any).webkitEnterFullscreen) {
+            (iframe as any).webkitEnterFullscreen();
+          }
+        }
       } else {
-        await document.exitFullscreen();
+        if (doc.exitFullscreen) await doc.exitFullscreen();
+        else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+        else if (doc.mozCancelFullScreen) doc.mozCancelFullScreen();
+        else if (doc.msExitFullscreen) doc.msExitFullscreen();
       }
     } catch (e) {
       console.warn('Fullscreen not supported', e);
