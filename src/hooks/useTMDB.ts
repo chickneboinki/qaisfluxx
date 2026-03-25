@@ -89,7 +89,7 @@ export const useMovieDetail = (id: number) =>
         if (fallback) {
           return {
             ...fallback,
-            genres: fallback.genre_ids.map((gid) => ({ id: gid, name: String(gid) })),
+            genres: fallback.genre_ids.map((gid) => ({ id: gid, name: GENRES[gid] || 'Unknown' })),
             credits: { cast: [], crew: [] },
             videos: { results: [] },
             similar: { results: MOCK_MOVIES.filter((m) => m.id !== id).slice(0, 8) },
