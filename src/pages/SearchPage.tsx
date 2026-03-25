@@ -23,14 +23,23 @@ export default function SearchPage() {
       <div className="pt-24 max-w-[1400px] mx-auto px-4 sm:px-6">
         <h1 className="font-display text-4xl text-foreground mb-6">SEARCH</h1>
 
-        <form onSubmit={handleSubmit} className="relative max-w-2xl mb-8">
-          <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
-          <input
-            value={query}
-            onChange={e => { setQuery(e.target.value); setSearchParams({ q: e.target.value }); }}
-            placeholder="Search movies, TV shows, anime..."
-            className="w-full pl-12 pr-4 py-4 rounded-xl bg-secondary/80 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 text-lg"
-          />
+        <form onSubmit={handleSubmit} className="flex gap-2 max-w-2xl mb-8">
+          <div className="relative flex-1">
+            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
+            <input
+              value={query}
+              onChange={e => { setQuery(e.target.value); setSearchParams({ q: e.target.value }); }}
+              placeholder="Search movies, TV shows, anime..."
+              className="w-full pl-12 pr-4 py-4 rounded-xl bg-secondary/80 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 text-lg"
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-6 py-4 rounded-xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors flex items-center gap-2 shrink-0"
+          >
+            <FiSearch size={18} />
+            <span className="hidden sm:inline">Search</span>
+          </button>
         </form>
 
         {isLoading && (
