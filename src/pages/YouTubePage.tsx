@@ -144,7 +144,12 @@ export default function YouTubePage() {
   const [searchResults, setSearchResults] = useState<VideoItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [playerHostIndex, setPlayerHostIndex] = useState(0);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (playingVideo) setPlayerHostIndex(0);
+  }, [playingVideo?.id]);
 
   const { videos, loading } = useYouTubeVideos(activeTab);
 
