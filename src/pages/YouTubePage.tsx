@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { FiSearch, FiPlay, FiArrowLeft, FiThumbsUp, FiGrid, FiList, FiX, FiEye } from 'react-icons/fi';
+import { FiSearch, FiPlay, FiArrowLeft, FiGrid, FiList, FiX, FiEye } from 'react-icons/fi';
 import Navbar from '@/components/Navbar';
 
 const YT_API_KEY = 'AIzaSyCerSbtCz-rnqfFe1kp34ZXeDDkWRM93bw';
