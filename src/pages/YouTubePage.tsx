@@ -291,14 +291,24 @@ export default function YouTubePage() {
                 <span className="text-xs text-muted-foreground">{playingVideo.channel}</span>
               </div>
               <div className="flex-1 flex items-center justify-center bg-black">
-                <div className="w-full max-w-6xl aspect-video">
+                <div className="w-full max-w-6xl aspect-video relative">
                   <iframe
-                    src={`https://www.youtube.com/embed/${playingVideo.id}?autoplay=1&rel=0&modestbranding=1&cc_load_policy=1`}
+                    src={`https://www.youtube-nocookie.com/embed/${playingVideo.id}?autoplay=1&rel=0&modestbranding=1`}
                     title={playingVideo.title}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                     allowFullScreen
+                    referrerPolicy="no-referrer"
+                    sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
                     className="w-full h-full border-none rounded-lg"
                   />
+                  <a
+                    href={`https://www.youtube.com/watch?v=${playingVideo.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="absolute bottom-4 right-4 px-4 py-2 bg-destructive text-white text-xs font-medium rounded-full hover:bg-destructive/80 transition-colors"
+                  >
+                    Watch on YouTube ↗
+                  </a>
                 </div>
               </div>
               <div className="px-4 py-3 bg-card/90 backdrop-blur border-t border-border/30">
