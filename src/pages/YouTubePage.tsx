@@ -1,12 +1,20 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiSearch, FiPlay, FiArrowLeft, FiTrendingUp, FiClock, FiThumbsUp, FiGrid, FiList, FiX, FiMaximize2, FiChevronDown } from 'react-icons/fi';
+import { FiSearch, FiPlay, FiArrowLeft, FiThumbsUp, FiGrid, FiList, FiX, FiEye } from 'react-icons/fi';
 import Navbar from '@/components/Navbar';
 
-const TMDB_KEY = '0ea74aa80d71c4dc484c0a58f26ea7b8';
+const YT_API_KEY = 'AIzaSyCerSbtCz-rnqfFe1kp34ZXeDDkWRM93bw';
+const YT_API = 'https://www.googleapis.com/youtube/v3';
 
-// Categories for browsing
 const TABS = ['Home', 'Trending', 'Music', 'Gaming', 'News', 'Sports', 'Learning', 'Shorts'] as const;
+
+const CATEGORY_IDS: Record<string, string> = {
+  Music: '10',
+  Gaming: '20',
+  News: '25',
+  Sports: '17',
+  Learning: '27',
+};
 
 interface VideoItem {
   id: string;
@@ -17,40 +25,58 @@ interface VideoItem {
   date: string;
   duration: string;
   isShort?: boolean;
+  channelThumb?: string;
 }
 
-// Generate mock videos with real-looking data
-const generateMockVideos = (category: string, count: number): VideoItem[] => {
-  const channels = ['MrBeast', 'PewDiePie', 'T-Series', 'Cocomelon', 'SET India', 'Like Nastya', 'Kids Diana Show', 'Vlad and Niki', 'Mark Rober', 'Veritasium', 'Kurzgesagt', 'Corridor Crew', 'Linus Tech Tips', 'MKBHD', 'Dude Perfect'];
-  const viewCounts = ['1.2M views', '458K views', '3.4M views', '892K views', '12M views', '234K views', '5.6M views', '78K views', '2.1M views', '1.8M views'];
-  const dates = ['2 hours ago', '5 hours ago', '1 day ago', '3 days ago', '1 week ago', '2 weeks ago', '1 month ago', '3 months ago'];
-  const durations = ['3:42', '12:08', '8:15', '22:33', '15:01', '6:47', '45:20', '1:02:15', '18:30', '10:44'];
-
-  const titles: Record<string, string[]> = {
-    Home: ['I Built 100 Houses and Gave Them Away', 'Why This Changes Everything', 'The Most Incredible Thing I\'ve Ever Seen', 'Nobody Expected This to Happen', 'I Tried the World\'s Hardest Challenge', 'This Took 1000 Hours to Make', 'We Need to Talk About This', 'The Truth About Modern Technology', 'How I Made $1M in 30 Days', 'You Won\'t Believe What Happened'],
-    Trending: ['Breaking: Major Event Changes Everything', 'Everyone is Talking About This', 'This Just Went Viral', 'The Internet Can\'t Stop Watching This', 'Trending #1 Right Now'],
-    Music: ['Official Music Video (4K)', 'Live Performance at Madison Square Garden', 'Acoustic Version - Studio Session', 'Behind The Scenes of the Music Video', 'Concert Vlog - World Tour 2025'],
-    Gaming: ['I Speedran This in Under 5 Minutes', 'New Game Just Dropped and It\'s INSANE', 'Pro Player Reacts to Amateur Gameplay', 'This Mod Changes Everything', 'First Look at the New Update'],
-    News: ['Breaking News: Latest Updates', 'What You Need to Know Today', 'Analysis: What This Means For You', 'Exclusive Interview with World Leaders', 'Report: New Findings Revealed'],
-    Sports: ['INCREDIBLE Last Second Play!', 'Top 10 Plays of the Week', 'Post Game Interview - Championship', 'Training Day with Professional Athletes', 'Breaking Records: Historic Achievement'],
-    Learning: ['How Quantum Computers Actually Work', 'The History You Were Never Taught', 'Why This Math Problem Took 400 Years to Solve', 'The Science of Everyday Life', 'What They Don\'t Teach You in School'],
-    Shorts: ['Wait for it... 😱', 'POV: When you finally get it', 'This is actually genius 🔥', 'Nobody asked but here you go', 'Life hack you NEED to know'],
-  };
-
-  return Array.from({ length: count }, (_, i) => ({
-    id: `mock-${category}-${i}-${Date.now()}`,
-    title: titles[category]?.[i % titles[category].length] || `Amazing ${category} Video #${i + 1}`,
-    thumbnail: `https://image.tmdb.org/t/p/w500/placeholder.jpg`,
-    channel: channels[i % channels.length],
-    views: viewCounts[i % viewCounts.length],
-    date: dates[i % dates.length],
-    duration: category === 'Shorts' ? '0:' + (15 + (i * 7) % 45) : durations[i % durations.length],
-    isShort: category === 'Shorts',
-  }));
+const formatViews = (count: string | number): string => {
+  const n = typeof count === 'string' ? parseInt(count, 10) : count;
+  if (isNaN(n)) return '';
+  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)}B views`;
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M views`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K views`;
+  return `${n} views`;
 };
 
-// Fetch real movie data from TMDB to use as video thumbnails
-const useTMDBAsVideos = (category: string) => {
+const formatDuration = (iso: string): string => {
+  const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  if (!m) return '0:00';
+  const h = parseInt(m[1] || '0');
+  const min = parseInt(m[2] || '0');
+  const sec = parseInt(m[3] || '0');
+  if (h > 0) return `${h}:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  return `${min}:${String(sec).padStart(2, '0')}`;
+};
+
+const timeAgo = (dateStr: string): string => {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `${mins} minutes ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs} hours ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return `${days} days ago`;
+  const weeks = Math.floor(days / 7);
+  if (weeks < 5) return `${weeks} weeks ago`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return `${months} months ago`;
+  return `${Math.floor(months / 12)} years ago`;
+};
+
+const fetchVideoDetails = async (videoIds: string[]): Promise<Record<string, { views: string; duration: string }>> => {
+  if (!videoIds.length) return {};
+  const res = await fetch(`${YT_API}/videos?part=statistics,contentDetails&id=${videoIds.join(',')}&key=${YT_API_KEY}`);
+  const data = await res.json();
+  const map: Record<string, { views: string; duration: string }> = {};
+  for (const item of data.items || []) {
+    map[item.id] = {
+      views: formatViews(item.statistics?.viewCount || '0'),
+      duration: formatDuration(item.contentDetails?.duration || ''),
+    };
+  }
+  return map;
+};
+
+const useYouTubeVideos = (category: string) => {
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -58,44 +84,48 @@ const useTMDBAsVideos = (category: string) => {
     const fetchVideos = async () => {
       setLoading(true);
       try {
-        const endpoints: Record<string, string> = {
-          Home: `/trending/all/day`,
-          Trending: `/trending/all/week`,
-          Music: `/discover/movie?with_genres=10402`,
-          Gaming: `/discover/movie?with_keywords=4565`,
-          News: `/discover/movie?with_genres=99`,
-          Sports: `/discover/movie?with_keywords=6075`,
-          Learning: `/discover/movie?with_genres=99&sort_by=vote_average.desc&vote_count.gte=100`,
-          Shorts: `/trending/movie/day`,
-        };
-        const endpoint = endpoints[category] || endpoints.Home;
-        const sep = endpoint.includes('?') ? '&' : '?';
-        const res = await fetch(`https://api.themoviedb.org/3${endpoint}${sep}api_key=${TMDB_KEY}&language=en-US&page=1`);
+        let url = '';
+        if (category === 'Home' || category === 'Trending') {
+          url = `${YT_API}/videos?part=snippet&chart=mostPopular&regionCode=US&maxResults=24&key=${YT_API_KEY}`;
+          if (category !== 'Home' && CATEGORY_IDS[category]) {
+            url += `&videoCategoryId=${CATEGORY_IDS[category]}`;
+          }
+        } else if (category === 'Shorts') {
+          url = `${YT_API}/search?part=snippet&q=%23shorts&type=video&maxResults=24&videoDuration=short&key=${YT_API_KEY}`;
+        } else if (CATEGORY_IDS[category]) {
+          url = `${YT_API}/videos?part=snippet&chart=mostPopular&regionCode=US&maxResults=24&videoCategoryId=${CATEGORY_IDS[category]}&key=${YT_API_KEY}`;
+        } else {
+          url = `${YT_API}/search?part=snippet&q=${encodeURIComponent(category)}&type=video&maxResults=24&key=${YT_API_KEY}`;
+        }
+
+        const res = await fetch(url);
         const data = await res.json();
-        const results = data.results || [];
+        const items = data.items || [];
 
-        const channels = ['MrBeast', 'PewDiePie', 'Veritasium', 'Kurzgesagt', 'Mark Rober', 'MKBHD', 'Linus Tech Tips', 'Corridor Crew', 'Dude Perfect', 'T-Series'];
-        const viewCounts = ['1.2M views', '458K views', '3.4M views', '892K views', '12M views', '5.6M views', '2.1M views', '1.8M views', '78K views', '234K views'];
-        const dates = ['2 hours ago', '5 hours ago', '1 day ago', '3 days ago', '1 week ago', '2 weeks ago'];
-        const durations = ['3:42', '12:08', '8:15', '22:33', '15:01', '6:47', '45:20', '18:30', '10:44', '25:11'];
+        const videoIds = items.map((item: any) => typeof item.id === 'string' ? item.id : item.id?.videoId).filter(Boolean);
+        const details = await fetchVideoDetails(videoIds);
 
-        const mapped: VideoItem[] = results.map((item: any, i: number) => ({
-          id: `tmdb-${item.id}`,
-          title: item.title || item.name || 'Untitled Video',
-          thumbnail: item.backdrop_path
-            ? `https://image.tmdb.org/t/p/w780${item.backdrop_path}`
-            : item.poster_path
-              ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
-              : '',
-          channel: channels[i % channels.length],
-          views: viewCounts[i % viewCounts.length],
-          date: dates[i % dates.length],
-          duration: category === 'Shorts' ? '0:' + (15 + (i * 7) % 45) : durations[i % durations.length],
-          isShort: category === 'Shorts',
-        }));
-        setVideos(mapped.length > 0 ? mapped : generateMockVideos(category, 20));
-      } catch {
-        setVideos(generateMockVideos(category, 20));
+        const mapped: VideoItem[] = items.map((item: any) => {
+          const videoId = typeof item.id === 'string' ? item.id : item.id?.videoId;
+          const snippet = item.snippet || {};
+          const det = details[videoId] || { views: '', duration: '' };
+          return {
+            id: videoId || '',
+            title: snippet.title || 'Untitled',
+            thumbnail: snippet.thumbnails?.maxres?.url || snippet.thumbnails?.high?.url || snippet.thumbnails?.medium?.url || '',
+            channel: snippet.channelTitle || '',
+            views: det.views,
+            date: snippet.publishedAt ? timeAgo(snippet.publishedAt) : '',
+            duration: det.duration,
+            isShort: category === 'Shorts',
+            channelThumb: snippet.thumbnails?.default?.url,
+          };
+        }).filter((v: VideoItem) => v.id);
+
+        setVideos(mapped);
+      } catch (err) {
+        console.error('YouTube API error:', err);
+        setVideos([]);
       }
       setLoading(false);
     };
@@ -114,29 +144,33 @@ export default function YouTubePage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const { videos, loading } = useTMDBAsVideos(activeTab);
+  const { videos, loading } = useYouTubeVideos(activeTab);
 
   const handleSearch = useCallback(async () => {
     if (!search.trim()) return;
     setIsSearching(true);
     try {
-      const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${TMDB_KEY}&query=${encodeURIComponent(search)}&language=en-US&page=1`);
+      const res = await fetch(`${YT_API}/search?part=snippet&q=${encodeURIComponent(search)}&type=video&maxResults=24&key=${YT_API_KEY}`);
       const data = await res.json();
-      const results = data.results || [];
-      const channels = ['MrBeast', 'Veritasium', 'MKBHD', 'Kurzgesagt', 'Mark Rober', 'Corridor Crew'];
-      const mapped: VideoItem[] = results.map((item: any, i: number) => ({
-        id: `search-${item.id}`,
-        title: item.title || item.name || 'Untitled',
-        thumbnail: item.backdrop_path
-          ? `https://image.tmdb.org/t/p/w780${item.backdrop_path}`
-          : item.poster_path
-            ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
-            : '',
-        channel: channels[i % channels.length],
-        views: `${Math.floor(Math.random() * 10) + 1}.${Math.floor(Math.random() * 9)}M views`,
-        date: `${Math.floor(Math.random() * 30) + 1} days ago`,
-        duration: `${Math.floor(Math.random() * 30) + 3}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`,
-      }));
+      const items = data.items || [];
+      const videoIds = items.map((item: any) => item.id?.videoId).filter(Boolean);
+      const details = await fetchVideoDetails(videoIds);
+
+      const mapped: VideoItem[] = items.map((item: any) => {
+        const videoId = item.id?.videoId;
+        const snippet = item.snippet || {};
+        const det = details[videoId] || { views: '', duration: '' };
+        return {
+          id: videoId || '',
+          title: snippet.title || 'Untitled',
+          thumbnail: snippet.thumbnails?.high?.url || snippet.thumbnails?.medium?.url || '',
+          channel: snippet.channelTitle || '',
+          views: det.views,
+          date: snippet.publishedAt ? timeAgo(snippet.publishedAt) : '',
+          duration: det.duration,
+        };
+      }).filter((v: VideoItem) => v.id);
+
       setSearchResults(mapped);
     } catch {
       setSearchResults([]);
@@ -240,40 +274,42 @@ export default function YouTubePage() {
     <div className="min-h-screen bg-background">
       <Navbar />
       <div className="pt-20">
-        {/* Player overlay */}
+        {/* YouTube Player overlay */}
         <AnimatePresence>
           {playingVideo && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-black/95 flex flex-col"
+              className="fixed inset-0 z-50 bg-black flex flex-col"
             >
-              <div className="flex items-center gap-3 px-4 py-3 bg-card/80 backdrop-blur">
+              <div className="flex items-center gap-3 px-4 py-3 bg-card/90 backdrop-blur border-b border-border/30">
                 <button onClick={() => setPlayingVideo(null)} className="text-muted-foreground hover:text-foreground transition-colors">
                   <FiArrowLeft size={20} />
                 </button>
                 <h2 className="text-foreground font-medium text-sm line-clamp-1 flex-1">{playingVideo.title}</h2>
                 <span className="text-xs text-muted-foreground">{playingVideo.channel}</span>
               </div>
-              <div className="flex-1 flex items-center justify-center p-4">
-                <div className="w-full max-w-5xl aspect-video bg-card rounded-xl overflow-hidden border border-border/30 flex items-center justify-center">
-                  <div className="text-center p-8">
-                    <FiPlay size={64} className="text-primary mx-auto mb-4" />
-                    <h3 className="text-xl font-display text-foreground mb-2">{playingVideo.title}</h3>
-                    <p className="text-muted-foreground text-sm mb-4">by {playingVideo.channel} · {playingVideo.views}</p>
-                    <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                      To play real YouTube videos, add a YouTube Data API v3 key. Videos will play directly in the embedded player.
-                    </p>
-                  </div>
+              <div className="flex-1 flex items-center justify-center bg-black">
+                <div className="w-full max-w-6xl aspect-video">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${playingVideo.id}?autoplay=1&rel=0&modestbranding=1&cc_load_policy=1`}
+                    title={playingVideo.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    allowFullScreen
+                    className="w-full h-full border-none rounded-lg"
+                  />
                 </div>
               </div>
-              <div className="px-4 py-3 bg-card/80 backdrop-blur">
-                <div className="flex items-center gap-4">
-                  <button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <div className="px-4 py-3 bg-card/90 backdrop-blur border-t border-border/30">
+                <h3 className="text-foreground font-medium text-base mb-1">{playingVideo.title}</h3>
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <span>{playingVideo.channel}</span>
+                  <span className="flex items-center gap-1"><FiEye size={14} /> {playingVideo.views}</span>
+                  <span>{playingVideo.date}</span>
+                  <button className="flex items-center gap-1.5 hover:text-foreground transition-colors ml-auto">
                     <FiThumbsUp size={16} /> Like
                   </button>
-                  <span className="text-xs text-muted-foreground">{playingVideo.views} · {playingVideo.date}</span>
                 </div>
               </div>
             </motion.div>
@@ -284,7 +320,7 @@ export default function YouTubePage() {
           {/* Header */}
           <div className="flex items-center gap-4 mb-6">
             <h1 className="font-display text-3xl sm:text-4xl text-foreground flex items-center gap-2">
-              <span className="text-primary">▶</span> YOUTUBE
+              <span className="text-destructive">▶</span> YouTube
             </h1>
             <div className="ml-auto flex items-center gap-2">
               <button onClick={() => setViewMode('grid')} className={`p-2 rounded-lg transition-colors ${viewMode === 'grid' ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
@@ -305,7 +341,7 @@ export default function YouTubePage() {
                 value={search}
                 onChange={e => { setSearch(e.target.value); if (!e.target.value) setSearchResults([]); }}
                 onKeyDown={e => e.key === 'Enter' && handleSearch()}
-                placeholder="Search videos..."
+                placeholder="Search YouTube..."
                 className="w-full pl-11 pr-10 py-3 rounded-full bg-secondary/60 border border-border/50 text-foreground focus:outline-none focus:border-primary/60 text-sm"
               />
               {search && (
@@ -339,21 +375,19 @@ export default function YouTubePage() {
             ))}
           </div>
 
-          {/* Search results label */}
           {searchResults.length > 0 && (
             <div className="flex items-center gap-2 mb-4">
-              <p className="text-sm text-muted-foreground">Search results for "{search}"</p>
+              <p className="text-sm text-muted-foreground">Results for "{search}"</p>
               <button onClick={() => { setSearchResults([]); setSearch(''); }} className="text-xs text-primary hover:underline">Clear</button>
             </div>
           )}
 
-          {/* Loading skeleton */}
+          {/* Loading */}
           {(loading || isSearching) && (
             <div className={activeTab === 'Shorts'
               ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4'
-              : viewMode === 'list'
-                ? 'space-y-3'
-                : 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'
+              : viewMode === 'list' ? 'space-y-3'
+              : 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6'
             }>
               {Array.from({ length: 12 }).map((_, i) => (
                 <div key={i} className="animate-pulse">
@@ -367,7 +401,7 @@ export default function YouTubePage() {
             </div>
           )}
 
-          {/* Video Grid */}
+          {/* Videos */}
           {!loading && !isSearching && (
             <>
               {activeTab === 'Shorts' ? (
@@ -389,16 +423,9 @@ export default function YouTubePage() {
           {!loading && !isSearching && displayedVideos.length === 0 && (
             <div className="text-center py-20">
               <FiSearch size={48} className="mx-auto text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">No videos found.</p>
+              <p className="text-muted-foreground">No videos found. Try a different search or category.</p>
             </div>
           )}
-
-          {/* YouTube API notice */}
-          <div className="mt-12 mb-8 p-4 rounded-xl bg-secondary/30 border border-border/30 text-center">
-            <p className="text-xs text-muted-foreground">
-              Currently showing content powered by TMDB. Add a <span className="text-primary font-medium">YouTube Data API v3</span> key to enable real YouTube video search, playback, and Shorts.
-            </p>
-          </div>
         </div>
       </div>
     </div>
