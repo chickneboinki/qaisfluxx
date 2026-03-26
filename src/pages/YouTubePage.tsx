@@ -282,56 +282,54 @@ export default function YouTubePage() {
       <Navbar />
       <div className="pt-20">
         {/* YouTube Player overlay */}
-        <AnimatePresence>
-          {playingVideo && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-black flex flex-col"
-            >
-              <div className="flex items-center gap-3 px-4 py-3 bg-card/90 backdrop-blur border-b border-border/30">
-                <button onClick={() => setPlayingVideo(null)} className="text-muted-foreground hover:text-foreground transition-colors">
-                  <FiArrowLeft size={20} />
+        {playingVideo && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="fixed inset-0 z-50 bg-black flex flex-col"
+          >
+            <div className="flex items-center gap-3 px-4 py-3 bg-card/90 backdrop-blur border-b border-border/30">
+              <button onClick={() => setPlayingVideo(null)} className="text-muted-foreground hover:text-foreground transition-colors">
+                <FiArrowLeft size={20} />
+              </button>
+              <h2 className="text-foreground font-medium text-sm line-clamp-1 flex-1">{playingVideo.title}</h2>
+              <span className="text-xs text-muted-foreground">{playingVideo.channel}</span>
+            </div>
+            <div className="flex-1 flex items-center justify-center bg-black">
+              <div className="w-full max-w-6xl aspect-video relative">
+                <iframe
+                  src={`https://${YT_PLAYER_HOSTS[playerHostIndex]}/embed/${playingVideo.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1${typeof window !== 'undefined' ? `&origin=${encodeURIComponent(window.location.origin)}` : ''}`}
+                  title={playingVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="w-full h-full border-none rounded-lg"
+                />
+              </div>
+            </div>
+            <div className="px-4 py-3 bg-card/90 backdrop-blur border-t border-border/30">
+              <h3 className="text-foreground font-medium text-base mb-1">{playingVideo.title}</h3>
+              <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                <span>{playingVideo.channel}</span>
+                <span className="flex items-center gap-1"><FiEye size={14} /> {playingVideo.views}</span>
+                <span>{playingVideo.date}</span>
+                <button
+                  onClick={() => setPlayerHostIndex((prev) => (prev + 1) % YT_PLAYER_HOSTS.length)}
+                  className="ml-auto px-3 py-1.5 rounded-full bg-secondary text-foreground text-xs font-medium hover:bg-secondary/80 transition-colors"
+                >
+                  Try alternate player
                 </button>
-                <h2 className="text-foreground font-medium text-sm line-clamp-1 flex-1">{playingVideo.title}</h2>
-                <span className="text-xs text-muted-foreground">{playingVideo.channel}</span>
+                <a
+                  href={`https://m.youtube.com/watch?v=${playingVideo.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 transition-opacity"
+                >
+                  Open in YouTube ↗
+                </a>
               </div>
-              <div className="flex-1 flex items-center justify-center bg-black">
-                <div className="w-full max-w-6xl aspect-video relative">
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${playingVideo.id}?autoplay=1&rel=0&modestbranding=1`}
-                    title={playingVideo.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                    allowFullScreen
-                    referrerPolicy="no-referrer"
-                    sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
-                    className="w-full h-full border-none rounded-lg"
-                  />
-                  <a
-                    href={`https://www.youtube.com/watch?v=${playingVideo.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="absolute bottom-4 right-4 px-4 py-2 bg-destructive text-white text-xs font-medium rounded-full hover:bg-destructive/80 transition-colors"
-                  >
-                    Watch on YouTube ↗
-                  </a>
-                </div>
-              </div>
-              <div className="px-4 py-3 bg-card/90 backdrop-blur border-t border-border/30">
-                <h3 className="text-foreground font-medium text-base mb-1">{playingVideo.title}</h3>
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  <span>{playingVideo.channel}</span>
-                  <span className="flex items-center gap-1"><FiEye size={14} /> {playingVideo.views}</span>
-                  <span>{playingVideo.date}</span>
-                  <button className="flex items-center gap-1.5 hover:text-foreground transition-colors ml-auto">
-                    <FiThumbsUp size={16} /> Like
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+          </motion.div>
+        )}
 
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
           {/* Header */}
