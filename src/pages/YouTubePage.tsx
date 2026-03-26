@@ -16,6 +16,8 @@ const CATEGORY_IDS: Record<string, string> = {
   Learning: '27',
 };
 
+const YT_PLAYER_HOSTS = ['www.youtube.com', 'www.youtube-nocookie.com'] as const;
+
 interface VideoItem {
   id: string;
   title: string;
