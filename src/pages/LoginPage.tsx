@@ -49,7 +49,7 @@ export default function LoginPage() {
 
       <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md relative z-10">
         <Link to="/" className="block text-center mb-8">
-          <span className="font-display text-4xl text-gradient">STREAMVERSE</span>
+          <span className="font-display text-4xl text-gradient">QAISFLIX</span>
         </Link>
 
         <div className="glass-card p-8 rounded-2xl">

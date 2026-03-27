@@ -35,7 +35,7 @@ export default function Navbar() {
     <nav className="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-background/80 backdrop-blur-xl border-b border-border/30">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
         <Link to="/" className="flex items-center gap-2">
-          <span className="font-display text-3xl tracking-wider text-gradient">STREAMVERSE</span>
+          <span className="font-display text-3xl tracking-wider text-gradient">QAISFLIX</span>
         </Link>
 
         <div className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">

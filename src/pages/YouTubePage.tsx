@@ -16,29 +16,6 @@ const CATEGORY_IDS: Record<string, string> = {
   Learning: '27',
 };
 
-const YT_PLAYER_HOSTS = ['www.youtube.com', 'www.youtube-nocookie.com'] as const;
-
-const isYouTubePlayerOrigin = (origin: string): boolean =>
-  origin.includes('youtube.com') || origin.includes('youtube-nocookie.com');
-
-const getYouTubePlayerEvent = (payload: unknown): string | null => {
-  if (!payload) return null;
-
-  if (typeof payload === 'object' && 'event' in payload) {
-    return String((payload as { event?: string }).event || '');
-  }
-
-  if (typeof payload === 'string') {
-    try {
-      const parsed = JSON.parse(payload) as { event?: string };
-      return parsed?.event || null;
-    } catch {
-      return null;
-    }
-  }
-
-  return null;
-};
 
 interface VideoItem {
   id: string;
@@ -166,52 +143,7 @@ export default function YouTubePage() {
   const [searchResults, setSearchResults] = useState<VideoItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [playerHostIndex, setPlayerHostIndex] = useState(0);
-  const [playerState, setPlayerState] = useState<'loading' | 'ready' | 'blocked'>('loading');
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const playerReadyRef = useRef(false);
-
-  useEffect(() => {
-    if (playingVideo) {
-      setPlayerHostIndex(0);
-      setPlayerState('loading');
-      playerReadyRef.current = false;
-    }
-  }, [playingVideo?.id]);
-
-  useEffect(() => {
-    if (!playingVideo) return;
-
-    setPlayerState('loading');
-    playerReadyRef.current = false;
-
-    const onMessage = (event: MessageEvent) => {
-      if (!isYouTubePlayerOrigin(event.origin)) return;
-      const evt = getYouTubePlayerEvent(event.data);
-      if (evt === 'onReady') {
-        playerReadyRef.current = true;
-        setPlayerState('ready');
-      }
-    };
-
-    window.addEventListener('message', onMessage);
-
-    const failoverTimer = window.setTimeout(() => {
-      if (playerReadyRef.current) return;
-
-      if (playerHostIndex < YT_PLAYER_HOSTS.length - 1) {
-        setPlayerHostIndex((prev) => prev + 1);
-        return;
-      }
-
-      setPlayerState('blocked');
-    }, 4500);
-
-    return () => {
-      window.removeEventListener('message', onMessage);
-      window.clearTimeout(failoverTimer);
-    };
-  }, [playingVideo?.id, playerHostIndex]);
 
   const { videos, loading } = useYouTubeVideos(activeTab);
 
@@ -359,37 +291,13 @@ export default function YouTubePage() {
             </div>
             <div className="flex-1 flex items-center justify-center bg-black">
               <div className="w-full max-w-6xl aspect-video relative">
-                {playerState === 'blocked' ? (
-                  <div className="w-full h-full rounded-lg bg-card border border-border flex items-center justify-center p-6 text-center">
-                    <div className="space-y-3 max-w-md">
-                      <h4 className="text-foreground font-semibold">Embedded playback is blocked on this network</h4>
-                      <p className="text-sm text-muted-foreground">Open this video directly in YouTube to watch and sign in there if needed.</p>
-                      <a
-                        href={`https://m.youtube.com/watch?v=${playingVideo.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
-                      >
-                        Open in YouTube ↗
-                      </a>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <iframe
-                      src={`https://${YT_PLAYER_HOSTS[playerHostIndex]}/embed/${playingVideo.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&cc_load_policy=1${typeof window !== 'undefined' ? `&origin=${encodeURIComponent(window.location.origin)}` : ''}`}
-                      title={playingVideo.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                      allowFullScreen
-                      className="w-full h-full border-none rounded-lg"
-                    />
-                    {playerState === 'loading' && (
-                      <div className="absolute inset-0 rounded-lg bg-background/60 backdrop-blur-sm flex items-center justify-center">
-                        <p className="text-sm text-foreground">Loading player…</p>
-                      </div>
-                    )}
-                  </>
-                )}
+                <iframe
+                  src={`https://www.youtube.com/embed/${playingVideo.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&cc_load_policy=1`}
+                  title={playingVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="w-full h-full border-none rounded-lg"
+                />
               </div>
             </div>
             <div className="px-4 py-3 bg-card/90 backdrop-blur border-t border-border/30">
@@ -398,21 +306,11 @@ export default function YouTubePage() {
                 <span>{playingVideo.channel}</span>
                 <span className="flex items-center gap-1"><FiEye size={14} /> {playingVideo.views}</span>
                 <span>{playingVideo.date}</span>
-                <button
-                  onClick={() => {
-                    setPlayerState('loading');
-                    playerReadyRef.current = false;
-                    setPlayerHostIndex((prev) => (prev + 1) % YT_PLAYER_HOSTS.length);
-                  }}
-                  className="ml-auto px-3 py-1.5 rounded-full bg-secondary text-foreground text-xs font-medium hover:bg-secondary/80 transition-colors"
-                >
-                  Try alternate player
-                </button>
                 <a
-                  href={`https://m.youtube.com/watch?v=${playingVideo.id}`}
+                  href={`https://www.youtube.com/watch?v=${playingVideo.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 transition-opacity"
+                  className="ml-auto px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 transition-opacity"
                 >
                   Open in YouTube ↗
                 </a>
