@@ -199,8 +199,10 @@ export default function WatchPage() {
             key={getEmbedUrl()}
             src={getEmbedUrl()}
             title="Video Player"
-            allow="fullscreen; autoplay; encrypted-media"
+            allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-top-navigation"
+            referrerPolicy="no-referrer"
             className="w-full h-full border-none"
           />
 
