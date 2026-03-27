@@ -306,21 +306,11 @@ export default function YouTubePage() {
                 <span>{playingVideo.channel}</span>
                 <span className="flex items-center gap-1"><FiEye size={14} /> {playingVideo.views}</span>
                 <span>{playingVideo.date}</span>
-                <button
-                  onClick={() => {
-                    setPlayerState('loading');
-                    playerReadyRef.current = false;
-                    setPlayerHostIndex((prev) => (prev + 1) % YT_PLAYER_HOSTS.length);
-                  }}
-                  className="ml-auto px-3 py-1.5 rounded-full bg-secondary text-foreground text-xs font-medium hover:bg-secondary/80 transition-colors"
-                >
-                  Try alternate player
-                </button>
                 <a
-                  href={`https://m.youtube.com/watch?v=${playingVideo.id}`}
+                  href={`https://www.youtube.com/watch?v=${playingVideo.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 transition-opacity"
+                  className="ml-auto px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 transition-opacity"
                 >
                   Open in YouTube ↗
                 </a>

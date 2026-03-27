@@ -125,8 +125,8 @@ export default function Index() {
 
       <footer className="mt-16 border-t border-border/30 py-12 px-4 sm:px-6">
         <div className="max-w-[1400px] mx-auto text-center">
-          <span className="font-display text-2xl text-gradient">STREAMVERSE</span>
-          <p className="text-xs text-muted-foreground mt-2">© 2024 StreamVerse. All rights reserved. For educational purposes only.</p>
+          <span className="font-display text-2xl text-gradient">QAISFLIX</span>
+          <p className="text-xs text-muted-foreground mt-2">© 2024 Qaisflix. All rights reserved. For educational purposes only.</p>
           <div className="flex justify-center gap-4 mt-4 text-xs text-muted-foreground">
             <Link to="/about" className="hover:text-foreground">About</Link>
             <Link to="/settings" className="hover:text-foreground">Settings</Link>

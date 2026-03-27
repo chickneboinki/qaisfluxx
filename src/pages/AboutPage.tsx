@@ -6,9 +6,9 @@ export default function AboutPage() {
     <div className="min-h-screen bg-background">
       <Navbar />
       <div className="pt-24 max-w-3xl mx-auto px-4 sm:px-6">
-        <h1 className="font-display text-5xl text-gradient mb-6">ABOUT STREAMVERSE</h1>
+        <h1 className="font-display text-5xl text-gradient mb-6">ABOUT QAISFLIX</h1>
         <p className="text-muted-foreground leading-relaxed mb-8">
-          StreamVerse is a premium streaming discovery platform built for movie lovers. 
+          Qaisflix is a premium streaming discovery platform built for movie lovers. 
           Browse trending movies, TV shows, anime, Bollywood, K-Dramas, and more — all in one beautiful interface.
         </p>
 

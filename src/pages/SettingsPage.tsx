@@ -83,7 +83,7 @@ export default function SettingsPage() {
     const data = { theme, accent, layout, language, autoplayTrailer, autoplayNext, defaultServer, proxyPreset, captions: defaultCaptions, speed: defaultSpeed, watchlist: JSON.parse(localStorage.getItem('sv-watchlist') || '[]') };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'streamverse-data.json'; a.click();
+    const a = document.createElement('a'); a.href = url; const a = document.createElement('a'); a.href = url; a.download = 'qaisflix-data.json'; a.click();; a.click();
     URL.revokeObjectURL(url);
     toast.success('Data exported');
   };
