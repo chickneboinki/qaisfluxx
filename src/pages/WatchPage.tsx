@@ -130,15 +130,25 @@ export default function WatchPage() {
     let url = server.url(movieId, resolvedType);
     const params = new URLSearchParams();
 
-    if (isTV && (server.id === 'vidsrc' || server.id === 'vidsrc2' || server.id === 'embedsu')) {
+    // TV season/episode params - apply broadly
+    if (isTV) {
       params.set('s', String(season));
       params.set('e', String(episode));
+      params.set('season', String(season));
+      params.set('episode', String(episode));
     }
+
+    // Captions - send multiple param formats so different servers pick them up
     if (captionLang) {
       params.set('sub_lang', captionLang);
+      params.set('cc_lang', captionLang);
+      params.set('ds_lang', captionLang);
+      params.set('subtitle', captionLang);
     }
+
     if (isAnime && audioPref === 'dub') {
       params.set('audio', 'eng');
+      params.set('audio_lang', 'eng');
     }
     const qs = params.toString();
     if (qs) url += (url.includes('?') ? '&' : '?') + qs;
@@ -194,42 +204,6 @@ export default function WatchPage() {
             className="w-full h-full border-none"
           />
 
-          {/* Overlay controls bar at bottom of player */}
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 flex items-center gap-2 opacity-0 hover:opacity-100 transition-opacity duration-300">
-            <button onClick={() => setIsMuted(!isMuted)} className="text-white hover:text-primary transition-colors" title={isMuted ? 'Unmute' : 'Mute'}>
-              {isMuted ? <FiVolumeX size={20} /> : <FiVolume2 size={20} />}
-            </button>
-
-            {isAnime && (
-              <div className="flex items-center gap-1 ml-2">
-                <button onClick={() => setAudioPref('sub')} className={`px-2 py-0.5 rounded text-xs font-bold transition-colors ${audioPref === 'sub' ? 'bg-primary text-primary-foreground' : 'bg-white/20 text-white hover:bg-white/30'}`}>
-                  SUB
-                </button>
-                <button onClick={() => setAudioPref('dub')} className={`px-2 py-0.5 rounded text-xs font-bold transition-colors ${audioPref === 'dub' ? 'bg-primary text-primary-foreground' : 'bg-white/20 text-white hover:bg-white/30'}`}>
-                  DUB
-                </button>
-              </div>
-            )}
-
-            <div className="ml-auto flex items-center gap-2">
-              {isTV && (
-                <>
-                  <button onClick={() => setEpisode(Math.max(1, episode - 1))} className="text-white hover:text-primary transition-colors" title="Previous episode">
-                    <FiSkipBack size={18} />
-                  </button>
-                  <button onClick={() => setEpisode(episode + 1)} className="text-white hover:text-primary transition-colors" title="Next episode">
-                    <FiSkipForward size={18} />
-                  </button>
-                </>
-              )}
-              <button onClick={() => setTheaterMode(!theaterMode)} className="text-white hover:text-primary transition-colors" title={theaterMode ? 'Exit Theater' : 'Theater Mode'}>
-                <FiMaximize2 size={18} />
-              </button>
-              <button onClick={toggleFullscreen} className="text-white hover:text-primary transition-colors" title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}>
-                {isFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Controls below player */}

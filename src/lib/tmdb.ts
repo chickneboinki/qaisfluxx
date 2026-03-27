@@ -138,6 +138,13 @@ export const STREAMING_SERVERS = [
   { id: 'nontongo', name: 'NontonGo', url: (id: number, type = 'movie') => `https://www.nontongo.win/embed/${type}/${id}` },
   { id: 'autoembed', name: 'AutoEmbed', url: (id: number, type = 'movie') => `https://autoembed.co/${type}/tmdb/${id}` },
   { id: 'moviesapi', name: 'MoviesAPI', url: (id: number, type = 'movie') => `https://moviesapi.club/${type}/${id}` },
+  { id: 'vidsrcpro', name: 'VidSrc Pro', url: (id: number, type = 'movie') => `https://vidsrc.pro/embed/${type}/${id}` },
+  { id: 'vidsrcicu', name: 'VidSrc ICU', url: (id: number, type = 'movie') => `https://vidsrc.icu/embed/${type}/${id}` },
+  { id: 'vidsrccc', name: 'VidSrc CC', url: (id: number, type = 'movie') => `https://vidsrc.cc/v2/embed/${type}/${id}` },
+  { id: '2embed', name: '2Embed', url: (id: number, type = 'movie') => `https://www.2embed.cc/embed/${id}` },
+  { id: 'filmxy', name: 'FilmXY', url: (id: number, type = 'movie') => `https://filmxy.wafflehacker.io/embed/${type}/${id}` },
+  { id: 'ridoo', name: 'Ridoo', url: (id: number, type = 'movie') => `https://ridoo.net/embed/${type}/${id}` },
+  { id: 'smashystream2', name: 'Smashy 2', url: (id: number, type = 'movie') => `https://embed.smashystream.com/${type}/${id}` },
 ] as const;
 
 export const FREE_SOURCES = [
