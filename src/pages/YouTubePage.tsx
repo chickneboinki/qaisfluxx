@@ -143,52 +143,7 @@ export default function YouTubePage() {
   const [searchResults, setSearchResults] = useState<VideoItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [playerHostIndex, setPlayerHostIndex] = useState(0);
-  const [playerState, setPlayerState] = useState<'loading' | 'ready' | 'blocked'>('loading');
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const playerReadyRef = useRef(false);
-
-  useEffect(() => {
-    if (playingVideo) {
-      setPlayerHostIndex(0);
-      setPlayerState('loading');
-      playerReadyRef.current = false;
-    }
-  }, [playingVideo?.id]);
-
-  useEffect(() => {
-    if (!playingVideo) return;
-
-    setPlayerState('loading');
-    playerReadyRef.current = false;
-
-    const onMessage = (event: MessageEvent) => {
-      if (!isYouTubePlayerOrigin(event.origin)) return;
-      const evt = getYouTubePlayerEvent(event.data);
-      if (evt === 'onReady') {
-        playerReadyRef.current = true;
-        setPlayerState('ready');
-      }
-    };
-
-    window.addEventListener('message', onMessage);
-
-    const failoverTimer = window.setTimeout(() => {
-      if (playerReadyRef.current) return;
-
-      if (playerHostIndex < YT_PLAYER_HOSTS.length - 1) {
-        setPlayerHostIndex((prev) => prev + 1);
-        return;
-      }
-
-      setPlayerState('blocked');
-    }, 4500);
-
-    return () => {
-      window.removeEventListener('message', onMessage);
-      window.clearTimeout(failoverTimer);
-    };
-  }, [playingVideo?.id, playerHostIndex]);
 
   const { videos, loading } = useYouTubeVideos(activeTab);
 
