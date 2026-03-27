@@ -291,37 +291,13 @@ export default function YouTubePage() {
             </div>
             <div className="flex-1 flex items-center justify-center bg-black">
               <div className="w-full max-w-6xl aspect-video relative">
-                {playerState === 'blocked' ? (
-                  <div className="w-full h-full rounded-lg bg-card border border-border flex items-center justify-center p-6 text-center">
-                    <div className="space-y-3 max-w-md">
-                      <h4 className="text-foreground font-semibold">Embedded playback is blocked on this network</h4>
-                      <p className="text-sm text-muted-foreground">Open this video directly in YouTube to watch and sign in there if needed.</p>
-                      <a
-                        href={`https://m.youtube.com/watch?v=${playingVideo.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
-                      >
-                        Open in YouTube ↗
-                      </a>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <iframe
-                      src={`https://${YT_PLAYER_HOSTS[playerHostIndex]}/embed/${playingVideo.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&cc_load_policy=1${typeof window !== 'undefined' ? `&origin=${encodeURIComponent(window.location.origin)}` : ''}`}
-                      title={playingVideo.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                      allowFullScreen
-                      className="w-full h-full border-none rounded-lg"
-                    />
-                    {playerState === 'loading' && (
-                      <div className="absolute inset-0 rounded-lg bg-background/60 backdrop-blur-sm flex items-center justify-center">
-                        <p className="text-sm text-foreground">Loading player…</p>
-                      </div>
-                    )}
-                  </>
-                )}
+                <iframe
+                  src={`https://www.youtube.com/embed/${playingVideo.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&cc_load_policy=1`}
+                  title={playingVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="w-full h-full border-none rounded-lg"
+                />
               </div>
             </div>
             <div className="px-4 py-3 bg-card/90 backdrop-blur border-t border-border/30">
