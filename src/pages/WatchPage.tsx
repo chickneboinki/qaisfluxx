@@ -195,23 +195,8 @@ export default function WatchPage() {
           />
 
           {/* Overlay controls bar at bottom of player */}
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 flex items-center gap-2 opacity-0 hover:opacity-100 transition-opacity duration-300">
-            <button onClick={() => setIsMuted(!isMuted)} className="text-white hover:text-primary transition-colors" title={isMuted ? 'Unmute' : 'Mute'}>
-              {isMuted ? <FiVolumeX size={20} /> : <FiVolume2 size={20} />}
-            </button>
-
-            {isAnime && (
-              <div className="flex items-center gap-1 ml-2">
-                <button onClick={() => setAudioPref('sub')} className={`px-2 py-0.5 rounded text-xs font-bold transition-colors ${audioPref === 'sub' ? 'bg-primary text-primary-foreground' : 'bg-white/20 text-white hover:bg-white/30'}`}>
-                  SUB
-                </button>
-                <button onClick={() => setAudioPref('dub')} className={`px-2 py-0.5 rounded text-xs font-bold transition-colors ${audioPref === 'dub' ? 'bg-primary text-primary-foreground' : 'bg-white/20 text-white hover:bg-white/30'}`}>
-                  DUB
-                </button>
-              </div>
-            )}
-
-            <div className="ml-auto flex items-center gap-2">
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 flex items-center gap-2 opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+            <div className="ml-auto flex items-center gap-2 pointer-events-auto">
               {isTV && (
                 <>
                   <button onClick={() => setEpisode(Math.max(1, episode - 1))} className="text-white hover:text-primary transition-colors" title="Previous episode">
@@ -241,9 +226,6 @@ export default function WatchPage() {
               </button>
               <button onClick={toggleFullscreen} className="server-btn flex items-center gap-1">
                 <FiMaximize2 size={14} /> Fullscreen
-              </button>
-              <button onClick={() => setIsMuted(!isMuted)} className="server-btn flex items-center gap-1">
-                {isMuted ? <FiVolumeX size={14} /> : <FiVolume2 size={14} />} {isMuted ? 'Unmute' : 'Mute'}
               </button>
               {isTV && (
                 <>
