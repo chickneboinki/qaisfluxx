@@ -130,15 +130,25 @@ export default function WatchPage() {
     let url = server.url(movieId, resolvedType);
     const params = new URLSearchParams();
 
-    if (isTV && (server.id === 'vidsrc' || server.id === 'vidsrc2' || server.id === 'embedsu')) {
+    // TV season/episode params - apply broadly
+    if (isTV) {
       params.set('s', String(season));
       params.set('e', String(episode));
+      params.set('season', String(season));
+      params.set('episode', String(episode));
     }
+
+    // Captions - send multiple param formats so different servers pick them up
     if (captionLang) {
       params.set('sub_lang', captionLang);
+      params.set('cc_lang', captionLang);
+      params.set('ds_lang', captionLang);
+      params.set('subtitle', captionLang);
     }
+
     if (isAnime && audioPref === 'dub') {
       params.set('audio', 'eng');
+      params.set('audio_lang', 'eng');
     }
     const qs = params.toString();
     if (qs) url += (url.includes('?') ? '&' : '?') + qs;
