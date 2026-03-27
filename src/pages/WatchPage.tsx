@@ -227,9 +227,6 @@ export default function WatchPage() {
               <button onClick={toggleFullscreen} className="server-btn flex items-center gap-1">
                 <FiMaximize2 size={14} /> Fullscreen
               </button>
-              <button onClick={() => setIsMuted(!isMuted)} className="server-btn flex items-center gap-1">
-                {isMuted ? <FiVolumeX size={14} /> : <FiVolume2 size={14} />} {isMuted ? 'Unmute' : 'Mute'}
-              </button>
               {isTV && (
                 <>
                   <button onClick={() => setEpisode(Math.max(1, episode - 1))} className="server-btn flex items-center gap-1"><FiSkipBack size={14} /> Prev</button>
