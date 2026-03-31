@@ -127,13 +127,11 @@ export default function WatchPage() {
   const server = STREAMING_SERVERS.find(s => s.id === activeServer) || STREAMING_SERVERS[0];
 
   const getEmbedUrl = () => {
-    let url = server.url(movieId, resolvedType);
+    let url = isTV
+      ? server.url(movieId, resolvedType, season, episode)
+      : server.url(movieId, resolvedType);
     const params = new URLSearchParams();
 
-    if (isTV && (server.id === 'vidsrc' || server.id === 'vidsrc2' || server.id === 'embedsu')) {
-      params.set('s', String(season));
-      params.set('e', String(episode));
-    }
     if (captionLang) {
       params.set('sub_lang', captionLang);
     }
