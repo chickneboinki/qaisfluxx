@@ -139,7 +139,11 @@ export default function WatchPage() {
       params.set('audio', 'eng');
     }
     const qs = params.toString();
-    if (qs) url += (url.includes('?') ? '&' : '?') + qs;
+    // Always add autoplay so the movie starts immediately
+    params.set('autoplay', '1');
+    params.set('auto_play', '1');
+    const qs = params.toString();
+    url += (url.includes('?') ? '&' : '?') + qs;
     return url;
   };
 
