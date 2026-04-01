@@ -138,8 +138,11 @@ export default function WatchPage() {
     if (isAnime && audioPref === 'dub') {
       params.set('audio', 'eng');
     }
+    // Always add autoplay so the movie starts immediately
+    params.set('autoplay', '1');
+    params.set('auto_play', '1');
     const qs = params.toString();
-    if (qs) url += (url.includes('?') ? '&' : '?') + qs;
+    url += (url.includes('?') ? '&' : '?') + qs;
     return url;
   };
 
