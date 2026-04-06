@@ -257,6 +257,7 @@ export default function WatchPage() {
           <iframe
             key={getEmbedUrl()}
             src={getEmbedUrl()}
+            ref={iframeRef}
             title="Video Player"
             allow="fullscreen; autoplay; encrypted-media"
             allowFullScreen
@@ -264,15 +265,17 @@ export default function WatchPage() {
             className="w-full h-full border-none"
           />
 
-          {playerGuardEnabled && (
+          {/* LAYER 3: Click-through guard overlay */}
+          {!playerUnlocked && (
             <button
               type="button"
-              onClick={() => setPlayerGuardEnabled(false)}
-              className="absolute inset-0 z-10 flex items-center justify-center bg-background/10 backdrop-blur-[1px] text-foreground"
+              onClick={() => setPlayerUnlocked(true)}
+              className="absolute inset-0 z-10 flex items-center justify-center bg-black/30 backdrop-blur-[2px] text-foreground transition-all"
               aria-label="Enable player interaction"
             >
-              <span className="rounded-xl border border-border/60 bg-card/90 px-4 py-3 text-center text-sm font-medium shadow-lg">
-                Tap once to enable the player
+              <span className="rounded-xl border border-border/60 bg-card/90 px-5 py-3 text-center text-sm font-medium shadow-lg flex flex-col items-center gap-1">
+                <span className="text-base">▶️ Tap to play</span>
+                <span className="text-xs text-muted-foreground">This protects you from popup ads</span>
               </span>
             </button>
           )}
