@@ -146,6 +146,11 @@ export default function WatchPage() {
     return url;
   };
 
+  const getProxyUrl = (embedUrl: string) => {
+    const base = import.meta.env.VITE_SUPABASE_URL;
+    return `${base}/functions/v1/stream-proxy?url=${encodeURIComponent(embedUrl)}`;
+  };
+
   const tryNextServer = () => {
     const idx = STREAMING_SERVERS.findIndex(s => s.id === activeServer);
     setActiveServer(STREAMING_SERVERS[(idx + 1) % STREAMING_SERVERS.length].id);
@@ -188,7 +193,7 @@ export default function WatchPage() {
         >
           <iframe
             key={getEmbedUrl()}
-            src={getEmbedUrl()}
+            src={getProxyUrl(getEmbedUrl())}
             title="Video Player"
             allow="fullscreen; autoplay; encrypted-media"
             allowFullScreen
