@@ -146,10 +146,6 @@ export default function WatchPage() {
     return url;
   };
 
-  const getProxyUrl = (embedUrl: string) => {
-    const base = import.meta.env.VITE_SUPABASE_URL;
-    return `${base}/functions/v1/stream-proxy?url=${encodeURIComponent(embedUrl)}`;
-  };
 
   const tryNextServer = () => {
     const idx = STREAMING_SERVERS.findIndex(s => s.id === activeServer);
