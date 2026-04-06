@@ -189,10 +189,12 @@ export default function WatchPage() {
         >
           <iframe
             key={getEmbedUrl()}
-            src={getProxyUrl(getEmbedUrl())}
+            src={getEmbedUrl()}
             title="Video Player"
             allow="fullscreen; autoplay; encrypted-media"
             allowFullScreen
+            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+            referrerPolicy="no-referrer"
             className="w-full h-full border-none"
           />
 
