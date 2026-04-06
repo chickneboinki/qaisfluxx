@@ -54,6 +54,7 @@ export default function WatchPage() {
   const [captionLang, setCaptionLang] = useState(() => localStorage.getItem('sv-caption-lang') || '');
   const [isMuted, setIsMuted] = useState(false);
   const [audioPref, setAudioPref] = useState<'sub' | 'dub'>(() => (localStorage.getItem('sv-audio-pref') as 'sub' | 'dub') || 'sub');
+  const [playerGuardEnabled, setPlayerGuardEnabled] = useState(true);
 
   // Detect if this is anime content
   const isAnime = detail?.genres?.some(g => ANIME_GENRE_IDS.includes(g.id)) ||
