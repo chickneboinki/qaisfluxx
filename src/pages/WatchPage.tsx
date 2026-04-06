@@ -195,10 +195,22 @@ export default function WatchPage() {
             title="Video Player"
             allow="fullscreen; autoplay; encrypted-media"
             allowFullScreen
-            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
             referrerPolicy="no-referrer"
             className="w-full h-full border-none"
           />
+
+          {playerGuardEnabled && (
+            <button
+              type="button"
+              onClick={() => setPlayerGuardEnabled(false)}
+              className="absolute inset-0 z-10 flex items-center justify-center bg-background/10 backdrop-blur-[1px] text-foreground"
+              aria-label="Enable player interaction"
+            >
+              <span className="rounded-xl border border-border/60 bg-card/90 px-4 py-3 text-center text-sm font-medium shadow-lg">
+                Tap once to enable the player
+              </span>
+            </button>
+          )}
 
           {/* Overlay controls bar at bottom of player */}
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 flex items-center gap-2 opacity-0 hover:opacity-100 transition-opacity duration-300">
