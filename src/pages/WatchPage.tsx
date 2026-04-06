@@ -54,7 +54,72 @@ export default function WatchPage() {
   const [captionLang, setCaptionLang] = useState(() => localStorage.getItem('sv-caption-lang') || '');
   const [isMuted, setIsMuted] = useState(false);
   const [audioPref, setAudioPref] = useState<'sub' | 'dub'>(() => (localStorage.getItem('sv-audio-pref') as 'sub' | 'dub') || 'sub');
-  const [playerGuardEnabled, setPlayerGuardEnabled] = useState(true);
+  const [playerUnlocked, setPlayerUnlocked] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const clickCountRef = useRef(0);
+
+  // === LAYER 1: Override window.open on parent to block popups from iframe ===
+  useEffect(() => {
+    const originalOpen = window.open;
+    window.open = function (...args: Parameters<typeof window.open>) {
+      console.warn('[Qaisflix] Blocked popup:', args[0]);
+      return null;
+    };
+
+    // Block beforeunload hijacking
+    const blockUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+
+    // Block click events that bubble up from iframe area trying to navigate
+    const blockNavClicks = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'A' && target.getAttribute('target') === '_blank') {
+        e.preventDefault();
+        e.stopPropagation();
+        console.warn('[Qaisflix] Blocked navigation link');
+      }
+    };
+
+    window.addEventListener('beforeunload', blockUnload);
+    document.addEventListener('click', blockNavClicks, true);
+
+    return () => {
+      window.open = originalOpen;
+      window.removeEventListener('beforeunload', blockUnload);
+      document.removeEventListener('click', blockNavClicks, true);
+    };
+  }, []);
+
+  // === LAYER 2: Re-enable guard when iframe steals focus (ad click detected) ===
+  useEffect(() => {
+    if (!playerUnlocked) return;
+
+    const handleBlur = () => {
+      // If focus moved to iframe, an ad likely tried to fire
+      setTimeout(() => {
+        if (document.activeElement?.tagName === 'IFRAME') {
+          clickCountRef.current += 1;
+          // After 2 suspicious focus-steals, re-enable the guard
+          if (clickCountRef.current >= 2) {
+            setPlayerUnlocked(false);
+            clickCountRef.current = 0;
+            console.warn('[Qaisflix] Re-enabled player guard after suspicious iframe focus');
+          }
+        }
+      }, 100);
+    };
+
+    window.addEventListener('blur', handleBlur);
+    return () => window.removeEventListener('blur', handleBlur);
+  }, [playerUnlocked]);
+
+  // Reset guard when server/episode changes
+  useEffect(() => {
+    setPlayerUnlocked(false);
+    clickCountRef.current = 0;
+  }, [activeServer, season, episode]);
 
   // Detect if this is anime content
   const isAnime = detail?.genres?.some(g => ANIME_GENRE_IDS.includes(g.id)) ||
@@ -192,6 +257,7 @@ export default function WatchPage() {
           <iframe
             key={getEmbedUrl()}
             src={getEmbedUrl()}
+            ref={iframeRef}
             title="Video Player"
             allow="fullscreen; autoplay; encrypted-media"
             allowFullScreen
@@ -199,15 +265,17 @@ export default function WatchPage() {
             className="w-full h-full border-none"
           />
 
-          {playerGuardEnabled && (
+          {/* LAYER 3: Click-through guard overlay */}
+          {!playerUnlocked && (
             <button
               type="button"
-              onClick={() => setPlayerGuardEnabled(false)}
-              className="absolute inset-0 z-10 flex items-center justify-center bg-background/10 backdrop-blur-[1px] text-foreground"
+              onClick={() => setPlayerUnlocked(true)}
+              className="absolute inset-0 z-10 flex items-center justify-center bg-black/30 backdrop-blur-[2px] text-foreground transition-all"
               aria-label="Enable player interaction"
             >
-              <span className="rounded-xl border border-border/60 bg-card/90 px-4 py-3 text-center text-sm font-medium shadow-lg">
-                Tap once to enable the player
+              <span className="rounded-xl border border-border/60 bg-card/90 px-5 py-3 text-center text-sm font-medium shadow-lg flex flex-col items-center gap-1">
+                <span className="text-base">▶️ Tap to play</span>
+                <span className="text-xs text-muted-foreground">This protects you from popup ads</span>
               </span>
             </button>
           )}
