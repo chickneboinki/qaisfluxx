@@ -1,3 +1,4 @@
+// WatchPage - streaming player
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { FiChevronLeft, FiMaximize2, FiMinimize2, FiRefreshCw, FiSkipForward, FiSkipBack, FiSettings, FiVolume2, FiVolumeX } from 'react-icons/fi';
