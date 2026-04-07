@@ -372,6 +372,9 @@ export default function WatchPage() {
                   <button onClick={() => setEpisode(episode + 1)} className="server-btn flex items-center gap-1"><FiSkipForward size={14} /> Next</button>
                 </>
               )}
+              <button onClick={() => { setPlayerUnlocked(false); }} className="server-btn flex items-center gap-1 text-primary">
+                🛡️ Re-enable Shield
+              </button>
               <button onClick={() => setShowControls(!showControls)} className="server-btn flex items-center gap-1 ml-auto">
                 <FiSettings size={14} /> Player Settings
               </button>
