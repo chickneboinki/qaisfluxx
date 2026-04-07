@@ -294,14 +294,24 @@ export default function WatchPage() {
           {!playerUnlocked && (
             <button
               type="button"
-              onClick={() => setPlayerUnlocked(true)}
-              className="absolute inset-0 z-10 flex items-center justify-center bg-black/30 backdrop-blur-[2px] text-foreground transition-all"
+              onClick={() => { setPlayerUnlocked(true); setHasUnlockedOnce(true); }}
+              className={`absolute inset-0 z-10 flex items-center justify-center transition-all ${
+                hasUnlockedOnce
+                  ? 'bg-black/10'
+                  : 'bg-black/30 backdrop-blur-[2px]'
+              } text-foreground`}
               aria-label="Enable player interaction"
             >
-              <span className="rounded-xl border border-border/60 bg-card/90 px-5 py-3 text-center text-sm font-medium shadow-lg flex flex-col items-center gap-1">
-                <span className="text-base">▶️ Tap to play</span>
-                <span className="text-xs text-muted-foreground">This protects you from popup ads</span>
-              </span>
+              {hasUnlockedOnce ? (
+                <span className="rounded-full bg-card/70 p-3 shadow-md">
+                  <span className="text-xl">▶️</span>
+                </span>
+              ) : (
+                <span className="rounded-xl border border-border/60 bg-card/90 px-5 py-3 text-center text-sm font-medium shadow-lg flex flex-col items-center gap-1">
+                  <span className="text-base">▶️ Tap to play</span>
+                  <span className="text-xs text-muted-foreground">This protects you from popup ads</span>
+                </span>
+              )}
             </button>
           )}
 
