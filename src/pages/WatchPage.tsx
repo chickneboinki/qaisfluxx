@@ -55,6 +55,7 @@ export default function WatchPage() {
   const [isMuted, setIsMuted] = useState(false);
   const [audioPref, setAudioPref] = useState<'sub' | 'dub'>(() => (localStorage.getItem('sv-audio-pref') as 'sub' | 'dub') || 'sub');
   const [playerUnlocked, setPlayerUnlocked] = useState(false);
+  const [hasUnlockedOnce, setHasUnlockedOnce] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const clickCountRef = useRef(0);
 
@@ -97,12 +98,10 @@ export default function WatchPage() {
     if (!playerUnlocked) return;
 
     const handleBlur = () => {
-      // If focus moved to iframe, an ad likely tried to fire
       setTimeout(() => {
         if (document.activeElement?.tagName === 'IFRAME') {
           clickCountRef.current += 1;
-          // After 2 suspicious focus-steals, re-enable the guard
-          if (clickCountRef.current >= 2) {
+          if (clickCountRef.current >= 1) {
             setPlayerUnlocked(false);
             clickCountRef.current = 0;
             console.warn('[Qaisflix] Re-enabled player guard after suspicious iframe focus');
@@ -115,9 +114,35 @@ export default function WatchPage() {
     return () => window.removeEventListener('blur', handleBlur);
   }, [playerUnlocked]);
 
+  // === LAYER 2b: Re-enable guard when tab loses visibility (new tab opened by ad) ===
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.hidden && playerUnlocked) {
+        setPlayerUnlocked(false);
+        console.warn('[Qaisflix] Re-enabled guard: tab lost visibility');
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [playerUnlocked]);
+
+  // === LAYER 2c: Re-enable guard when window regains focus ===
+  useEffect(() => {
+    if (!hasUnlockedOnce) return;
+    const handleFocus = () => {
+      if (playerUnlocked) {
+        setPlayerUnlocked(false);
+        console.warn('[Qaisflix] Re-enabled guard on window focus');
+      }
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [playerUnlocked, hasUnlockedOnce]);
+
   // Reset guard when server/episode changes
   useEffect(() => {
     setPlayerUnlocked(false);
+    setHasUnlockedOnce(false);
     clickCountRef.current = 0;
   }, [activeServer, season, episode]);
 
@@ -269,14 +294,24 @@ export default function WatchPage() {
           {!playerUnlocked && (
             <button
               type="button"
-              onClick={() => setPlayerUnlocked(true)}
-              className="absolute inset-0 z-10 flex items-center justify-center bg-black/30 backdrop-blur-[2px] text-foreground transition-all"
+              onClick={() => { setPlayerUnlocked(true); setHasUnlockedOnce(true); }}
+              className={`absolute inset-0 z-10 flex items-center justify-center transition-all ${
+                hasUnlockedOnce
+                  ? 'bg-black/10'
+                  : 'bg-black/30 backdrop-blur-[2px]'
+              } text-foreground`}
               aria-label="Enable player interaction"
             >
-              <span className="rounded-xl border border-border/60 bg-card/90 px-5 py-3 text-center text-sm font-medium shadow-lg flex flex-col items-center gap-1">
-                <span className="text-base">▶️ Tap to play</span>
-                <span className="text-xs text-muted-foreground">This protects you from popup ads</span>
-              </span>
+              {hasUnlockedOnce ? (
+                <span className="rounded-full bg-card/70 p-3 shadow-md">
+                  <span className="text-xl">▶️</span>
+                </span>
+              ) : (
+                <span className="rounded-xl border border-border/60 bg-card/90 px-5 py-3 text-center text-sm font-medium shadow-lg flex flex-col items-center gap-1">
+                  <span className="text-base">▶️ Tap to play</span>
+                  <span className="text-xs text-muted-foreground">This protects you from popup ads</span>
+                </span>
+              )}
             </button>
           )}
 
@@ -337,6 +372,9 @@ export default function WatchPage() {
                   <button onClick={() => setEpisode(episode + 1)} className="server-btn flex items-center gap-1"><FiSkipForward size={14} /> Next</button>
                 </>
               )}
+              <button onClick={() => { setPlayerUnlocked(false); }} className="server-btn flex items-center gap-1 text-primary">
+                🛡️ Re-enable Shield
+              </button>
               <button onClick={() => setShowControls(!showControls)} className="server-btn flex items-center gap-1 ml-auto">
                 <FiSettings size={14} /> Player Settings
               </button>
