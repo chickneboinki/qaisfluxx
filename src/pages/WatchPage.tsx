@@ -98,12 +98,10 @@ export default function WatchPage() {
     if (!playerUnlocked) return;
 
     const handleBlur = () => {
-      // If focus moved to iframe, an ad likely tried to fire
       setTimeout(() => {
         if (document.activeElement?.tagName === 'IFRAME') {
           clickCountRef.current += 1;
-          // After 2 suspicious focus-steals, re-enable the guard
-          if (clickCountRef.current >= 2) {
+          if (clickCountRef.current >= 1) {
             setPlayerUnlocked(false);
             clickCountRef.current = 0;
             console.warn('[Qaisflix] Re-enabled player guard after suspicious iframe focus');
@@ -116,9 +114,35 @@ export default function WatchPage() {
     return () => window.removeEventListener('blur', handleBlur);
   }, [playerUnlocked]);
 
+  // === LAYER 2b: Re-enable guard when tab loses visibility (new tab opened by ad) ===
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.hidden && playerUnlocked) {
+        setPlayerUnlocked(false);
+        console.warn('[Qaisflix] Re-enabled guard: tab lost visibility');
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [playerUnlocked]);
+
+  // === LAYER 2c: Re-enable guard when window regains focus ===
+  useEffect(() => {
+    if (!hasUnlockedOnce) return;
+    const handleFocus = () => {
+      if (playerUnlocked) {
+        setPlayerUnlocked(false);
+        console.warn('[Qaisflix] Re-enabled guard on window focus');
+      }
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [playerUnlocked, hasUnlockedOnce]);
+
   // Reset guard when server/episode changes
   useEffect(() => {
     setPlayerUnlocked(false);
+    setHasUnlockedOnce(false);
     clickCountRef.current = 0;
   }, [activeServer, season, episode]);
 
