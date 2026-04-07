@@ -55,6 +55,7 @@ export default function WatchPage() {
   const [isMuted, setIsMuted] = useState(false);
   const [audioPref, setAudioPref] = useState<'sub' | 'dub'>(() => (localStorage.getItem('sv-audio-pref') as 'sub' | 'dub') || 'sub');
   const [playerUnlocked, setPlayerUnlocked] = useState(false);
+  const [hasUnlockedOnce, setHasUnlockedOnce] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const clickCountRef = useRef(0);
 
