@@ -1,4 +1,3 @@
-// WatchPage - streaming player
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { FiChevronLeft, FiMaximize2, FiMinimize2, FiRefreshCw, FiSkipForward, FiSkipBack, FiSettings, FiVolume2, FiVolumeX } from 'react-icons/fi';
@@ -23,11 +22,6 @@ const CAPTION_LANGUAGES = [
 ];
 
 const ANIME_GENRE_IDS = [16];
-
-// Build proxy URL to sanitize third-party HTML
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const getProxyUrl = (embedUrl: string) =>
-  `${SUPABASE_URL}/functions/v1/stream-proxy?url=${encodeURIComponent(embedUrl)}`;
 
 export default function WatchPage() {
   const { type, id } = useParams<{ type: string; id: string }>();
@@ -59,39 +53,6 @@ export default function WatchPage() {
   const [captionLang, setCaptionLang] = useState(() => localStorage.getItem('sv-caption-lang') || '');
   const [isMuted, setIsMuted] = useState(false);
   const [audioPref, setAudioPref] = useState<'sub' | 'dub'>(() => (localStorage.getItem('sv-audio-pref') as 'sub' | 'dub') || 'sub');
-  const [useProxy, setUseProxy] = useState(true);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-
-  // === Override window.open on parent to block any popups ===
-  useEffect(() => {
-    const originalOpen = window.open;
-    window.open = function (..._args: Parameters<typeof window.open>) {
-      console.warn('[Qaisflix] Blocked popup');
-      return null;
-    };
-
-    const blockUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-
-    const blockNavClicks = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (target.tagName === 'A' && target.getAttribute('target') === '_blank') {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-
-    window.addEventListener('beforeunload', blockUnload);
-    document.addEventListener('click', blockNavClicks, true);
-
-    return () => {
-      window.open = originalOpen;
-      window.removeEventListener('beforeunload', blockUnload);
-      document.removeEventListener('click', blockNavClicks, true);
-    };
-  }, []);
 
   // Detect if this is anime content
   const isAnime = detail?.genres?.some(g => ANIME_GENRE_IDS.includes(g.id)) ||
@@ -102,7 +63,7 @@ export default function WatchPage() {
   useEffect(() => { localStorage.setItem('sv-caption-lang', captionLang); }, [captionLang]);
   useEffect(() => { localStorage.setItem('sv-audio-pref', audioPref); }, [audioPref]);
 
-  // Listen for fullscreen changes
+  // Listen for fullscreen changes (cross-browser)
   useEffect(() => {
     const handler = () => {
       const doc = document as any;
@@ -146,6 +107,7 @@ export default function WatchPage() {
         else if ((el as any).mozRequestFullScreen) (el as any).mozRequestFullScreen();
         else if ((el as any).msRequestFullscreen) (el as any).msRequestFullscreen();
         else {
+          // iOS fallback: try the iframe directly
           const iframe = el.querySelector('iframe');
           if (iframe && (iframe as any).webkitEnterFullscreen) {
             (iframe as any).webkitEnterFullscreen();
@@ -164,25 +126,24 @@ export default function WatchPage() {
 
   const server = STREAMING_SERVERS.find(s => s.id === activeServer) || STREAMING_SERVERS[0];
 
-  const getRawEmbedUrl = () => {
+  const getEmbedUrl = () => {
     let url = isTV
       ? server.url(movieId, resolvedType, season, episode)
       : server.url(movieId, resolvedType);
     const params = new URLSearchParams();
 
-    if (captionLang) params.set('sub_lang', captionLang);
-    if (isAnime && audioPref === 'dub') params.set('audio', 'eng');
+    if (captionLang) {
+      params.set('sub_lang', captionLang);
+    }
+    if (isAnime && audioPref === 'dub') {
+      params.set('audio', 'eng');
+    }
+    // Always add autoplay so the movie starts immediately
     params.set('autoplay', '1');
     params.set('auto_play', '1');
     const qs = params.toString();
     url += (url.includes('?') ? '&' : '?') + qs;
     return url;
-  };
-
-  const getIframeSrc = () => {
-    const raw = getRawEmbedUrl();
-    // Try proxy first to strip ads; user can toggle off if proxy breaks playback
-    return useProxy ? getProxyUrl(raw) : raw;
   };
 
   const tryNextServer = () => {
@@ -207,7 +168,6 @@ export default function WatchPage() {
             </Link>
             <span className="text-xs text-muted-foreground ml-auto">
               Now watching on: <span className="text-primary font-semibold">{server.name}</span>
-              {useProxy && <span className="ml-1 text-emerald-400 text-[10px]">🛡️ Proxy</span>}
             </span>
           </div>
         )}
@@ -227,18 +187,16 @@ export default function WatchPage() {
           }`}
         >
           <iframe
-            key={getIframeSrc()}
-            src={getIframeSrc()}
-            ref={iframeRef}
+            key={getEmbedUrl()}
+            src={getEmbedUrl()}
             title="Video Player"
             allow="fullscreen; autoplay; encrypted-media"
             allowFullScreen
-            referrerPolicy="no-referrer"
             className="w-full h-full border-none"
           />
 
           {/* Overlay controls bar at bottom of player */}
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 flex items-center gap-2 opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-auto">
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 flex items-center gap-2 opacity-0 hover:opacity-100 transition-opacity duration-300">
             <button onClick={() => setIsMuted(!isMuted)} className="text-white hover:text-primary transition-colors" title={isMuted ? 'Unmute' : 'Mute'}>
               {isMuted ? <FiVolumeX size={20} /> : <FiVolume2 size={20} />}
             </button>
@@ -294,9 +252,6 @@ export default function WatchPage() {
                   <button onClick={() => setEpisode(episode + 1)} className="server-btn flex items-center gap-1"><FiSkipForward size={14} /> Next</button>
                 </>
               )}
-              <button onClick={() => setUseProxy(!useProxy)} className={`server-btn flex items-center gap-1 ${useProxy ? 'text-emerald-400' : 'text-muted-foreground'}`}>
-                🛡️ {useProxy ? 'Proxy On' : 'Proxy Off'}
-              </button>
               <button onClick={() => setShowControls(!showControls)} className="server-btn flex items-center gap-1 ml-auto">
                 <FiSettings size={14} /> Player Settings
               </button>
@@ -307,6 +262,7 @@ export default function WatchPage() {
               <div className="mt-3 p-4 rounded-xl bg-card border border-border/30 space-y-4">
                 <h3 className="font-display text-lg text-foreground">PLAYER SETTINGS</h3>
 
+                {/* Sub / Dub for Anime */}
                 {isAnime && (
                   <div>
                     <label className="text-sm text-muted-foreground mb-1 block">Audio Track (Anime)</label>
@@ -332,19 +288,6 @@ export default function WatchPage() {
                     ))}
                   </div>
                   <p className="text-xs text-muted-foreground/60 mt-1">Caption availability depends on the streaming server.</p>
-                </div>
-
-                <div>
-                  <label className="text-sm text-muted-foreground mb-1 block">Ad Blocking Proxy</label>
-                  <div className="flex gap-2">
-                    <button onClick={() => setUseProxy(true)} className={btnClass(useProxy)}>
-                      🛡️ Proxy On (blocks ads)
-                    </button>
-                    <button onClick={() => setUseProxy(false)} className={btnClass(!useProxy)}>
-                      ⚡ Direct (faster, may have ads)
-                    </button>
-                  </div>
-                  <p className="text-xs text-muted-foreground/60 mt-1">If video won't load with proxy, try switching to Direct mode or changing servers.</p>
                 </div>
               </div>
             )}
