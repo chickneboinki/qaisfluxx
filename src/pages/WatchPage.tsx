@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { FiChevronLeft, FiMaximize2, FiMinimize2, FiRefreshCw, FiSkipForward, FiSkipBack, FiSettings, FiVolume2, FiVolumeX } from 'react-icons/fi';
+import { FiChevronLeft, FiMaximize2, FiMinimize2, FiRefreshCw, FiSkipForward, FiSkipBack, FiSettings, FiVolume2, FiVolumeX, FiDownload } from 'react-icons/fi';
 import Navbar from '@/components/Navbar';
 import { STREAMING_SERVERS } from '@/lib/tmdb';
 import { useMovieDetail, useTVDetail } from '@/hooks/useTMDB';
@@ -252,6 +252,14 @@ export default function WatchPage() {
                   <button onClick={() => setEpisode(episode + 1)} className="server-btn flex items-center gap-1"><FiSkipForward size={14} /> Next</button>
                 </>
               )}
+              <a
+                href={isTV ? `https://dl.vidsrc.vip/tv/${movieId}/${season}/${episode}` : `https://dl.vidsrc.vip/movie/${movieId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="server-btn flex items-center gap-1"
+              >
+                <FiDownload size={14} /> Download
+              </a>
               <button onClick={() => setShowControls(!showControls)} className="server-btn flex items-center gap-1 ml-auto">
                 <FiSettings size={14} /> Player Settings
               </button>

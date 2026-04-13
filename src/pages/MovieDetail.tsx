@@ -1,7 +1,7 @@
 import { useParams, useLocation } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiPlay, FiPlus, FiStar, FiClock, FiCalendar, FiShare2, FiCheck, FiFlag } from 'react-icons/fi';
+import { FiPlay, FiPlus, FiStar, FiClock, FiCalendar, FiShare2, FiCheck, FiFlag, FiDownload } from 'react-icons/fi';
 import Navbar from '@/components/Navbar';
 import ContentRow from '@/components/ContentRow';
 import { useMovieDetail, useTVDetail } from '@/hooks/useTMDB';
@@ -131,6 +131,11 @@ export default function MovieDetail() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-secondary/80 text-secondary-foreground font-semibold hover:bg-secondary transition-colors">
                 {inList ? <FiCheck /> : <FiPlus />} {inList ? 'In List' : 'My List'}
               </button>
+              <a href={type === 'tv' ? `https://dl.vidsrc.vip/tv/${movie.id}` : `https://dl.vidsrc.vip/movie/${movie.id}`}
+                target="_blank" rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-secondary/80 text-secondary-foreground font-semibold hover:bg-secondary transition-colors">
+                <FiDownload /> Download
+              </a>
               <button onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success('Link copied!'); }}
                 className="inline-flex items-center gap-2 px-4 py-3 rounded-md bg-secondary/40 text-secondary-foreground hover:bg-secondary/60 transition-colors">
                 <FiShare2 />
