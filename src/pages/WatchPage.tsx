@@ -253,7 +253,7 @@ export default function WatchPage() {
                 </>
               )}
               <a
-                href={isTV ? `https://dl.vidsrc.vip/tv/${movieId}/${season}/${episode}` : `https://dl.vidsrc.vip/movie/${movieId}`}
+                href={isTV ? `https://db.rgshows.me/tv/${movieId}/${season}/${episode}` : `https://db.rgshows.me/movie/${movieId}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="server-btn flex items-center gap-1"
