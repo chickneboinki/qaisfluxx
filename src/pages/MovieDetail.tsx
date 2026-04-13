@@ -131,7 +131,7 @@ export default function MovieDetail() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-secondary/80 text-secondary-foreground font-semibold hover:bg-secondary transition-colors">
                 {inList ? <FiCheck /> : <FiPlus />} {inList ? 'In List' : 'My List'}
               </button>
-              <a href={type === 'tv' ? `https://dl.vidsrc.vip/tv/${movie.id}` : `https://dl.vidsrc.vip/movie/${movie.id}`}
+              <a href={type === 'tv' ? `https://db.rgshows.me/tv/${movie.id}` : `https://db.rgshows.me/movie/${movie.id}`}
                 target="_blank" rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-secondary/80 text-secondary-foreground font-semibold hover:bg-secondary transition-colors">
                 <FiDownload /> Download
