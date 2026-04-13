@@ -150,6 +150,15 @@ export const STREAMING_SERVERS = [
   { id: 'cinescrape', name: 'CineScrape', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://cinescrape.com/tv/${id}/${s}/${e}` : `https://cinescrape.com/${type}/${id}` },
 ] as const;
 
+export const DOWNLOAD_PROVIDERS = [
+  { id: 'rgshows', name: 'RGShows', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://db.rgshows.me/tv/${id}/${s}/${e}` : `https://db.rgshows.me/${type}/${id}` },
+  { id: 'dl-vidsrc', name: 'VidSrc DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://dl.vidsrc.vip/tv/${id}/${s}/${e}` : `https://dl.vidsrc.vip/${type}/${id}` },
+  { id: 'dl-embedsu', name: 'EmbedSu DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://dl.embed.su/tv/${id}/${s}/${e}` : `https://dl.embed.su/${type}/${id}` },
+  { id: 'fmovies', name: 'FMovies', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://fmovies.ps/tv/${id}/${s}/${e}` : `https://fmovies.ps/${type}/${id}` },
+  { id: 'dl-autoembed', name: 'AutoEmbed DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://autoembed.co/download/tv/tmdb/${id}-${s}-${e}` : `https://autoembed.co/download/${type}/tmdb/${id}` },
+  { id: 'dl-moviesapi', name: 'MoviesAPI DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://moviesapi.club/tv/${id}-${s}-${e}` : `https://moviesapi.club/${type}/${id}` },
+] as const;
+
 export const FREE_SOURCES = [
   { id: 'youtube', name: 'YouTube Movies' },
   { id: 'archive', name: 'Classic & Free' },

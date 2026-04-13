@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -5,7 +6,7 @@ import { FiPlay, FiPlus, FiStar, FiClock, FiCalendar, FiShare2, FiCheck, FiFlag,
 import Navbar from '@/components/Navbar';
 import ContentRow from '@/components/ContentRow';
 import { useMovieDetail, useTVDetail } from '@/hooks/useTMDB';
-import { backdrop, img, GENRES, MOCK_MOVIES } from '@/lib/tmdb';
+import { backdrop, img, GENRES, MOCK_MOVIES, DOWNLOAD_PROVIDERS } from '@/lib/tmdb';
 import { useAuth } from '@/hooks/useAuth';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { toast } from 'sonner';
