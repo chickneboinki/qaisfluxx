@@ -16,6 +16,7 @@ export default function MovieDetail() {
   const location = useLocation();
   const movieId = Number(id) || 0;
   const routeIsTV = location.pathname.startsWith('/tv/');
+  const [showDLProviders, setShowDLProviders] = useState(false);
 
   // Always fetch both detail types so we can recover from wrong route inference
   const movieQuery = useMovieDetail(movieId);
@@ -132,11 +133,23 @@ export default function MovieDetail() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-secondary/80 text-secondary-foreground font-semibold hover:bg-secondary transition-colors">
                 {inList ? <FiCheck /> : <FiPlus />} {inList ? 'In List' : 'My List'}
               </button>
-              <a href={type === 'tv' ? `https://db.rgshows.me/tv/${movie.id}` : `https://db.rgshows.me/movie/${movie.id}`}
-                target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-secondary/80 text-secondary-foreground font-semibold hover:bg-secondary transition-colors">
-                <FiDownload /> Download
-              </a>
+              <div className="relative">
+                <button onClick={() => setShowDLProviders(!showDLProviders)}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-secondary/80 text-secondary-foreground font-semibold hover:bg-secondary transition-colors">
+                  <FiDownload /> Download ▾
+                </button>
+                {showDLProviders && (
+                  <div className="absolute top-full left-0 mt-1 z-50 bg-card border border-border/50 rounded-lg shadow-xl p-2 min-w-[180px]">
+                    {DOWNLOAD_PROVIDERS.map(p => (
+                      <a key={p.id} href={p.url(movie.id, type)}
+                        target="_blank" rel="noopener noreferrer"
+                        className="block px-3 py-2 text-sm text-foreground hover:bg-secondary/60 rounded transition-colors">
+                        {p.name}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
               <button onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success('Link copied!'); }}
                 className="inline-flex items-center gap-2 px-4 py-3 rounded-md bg-secondary/40 text-secondary-foreground hover:bg-secondary/60 transition-colors">
                 <FiShare2 />
