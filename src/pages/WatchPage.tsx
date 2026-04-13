@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { FiChevronLeft, FiMaximize2, FiMinimize2, FiRefreshCw, FiSkipForward, FiSkipBack, FiSettings, FiVolume2, FiVolumeX, FiDownload } from 'react-icons/fi';
 import Navbar from '@/components/Navbar';
-import { STREAMING_SERVERS } from '@/lib/tmdb';
+import { STREAMING_SERVERS, DOWNLOAD_PROVIDERS } from '@/lib/tmdb';
 import { useMovieDetail, useTVDetail } from '@/hooks/useTMDB';
 import { useAuth } from '@/hooks/useAuth';
 import { useWatchHistory } from '@/hooks/useWatchHistory';
@@ -53,6 +53,7 @@ export default function WatchPage() {
   const [captionLang, setCaptionLang] = useState(() => localStorage.getItem('sv-caption-lang') || '');
   const [isMuted, setIsMuted] = useState(false);
   const [audioPref, setAudioPref] = useState<'sub' | 'dub'>(() => (localStorage.getItem('sv-audio-pref') as 'sub' | 'dub') || 'sub');
+  const [showDownloadProviders, setShowDownloadProviders] = useState(false);
 
   // Detect if this is anime content
   const isAnime = detail?.genres?.some(g => ANIME_GENRE_IDS.includes(g.id)) ||
@@ -252,14 +253,22 @@ export default function WatchPage() {
                   <button onClick={() => setEpisode(episode + 1)} className="server-btn flex items-center gap-1"><FiSkipForward size={14} /> Next</button>
                 </>
               )}
-              <a
-                href={isTV ? `https://db.rgshows.me/tv/${movieId}/${season}/${episode}` : `https://db.rgshows.me/movie/${movieId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="server-btn flex items-center gap-1"
-              >
-                <FiDownload size={14} /> Download
-              </a>
+              <div className="relative">
+                <button onClick={() => setShowDownloadProviders(!showDownloadProviders)} className="server-btn flex items-center gap-1">
+                  <FiDownload size={14} /> Download ▾
+                </button>
+                {showDownloadProviders && (
+                  <div className="absolute top-full left-0 mt-1 z-50 bg-card border border-border/50 rounded-lg shadow-xl p-2 min-w-[180px]">
+                    {DOWNLOAD_PROVIDERS.map(p => (
+                      <a key={p.id} href={p.url(movieId, resolvedType, isTV ? season : undefined, isTV ? episode : undefined)}
+                        target="_blank" rel="noopener noreferrer"
+                        className="block px-3 py-2 text-sm text-foreground hover:bg-secondary/60 rounded transition-colors">
+                        {p.name}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
               <button onClick={() => setShowControls(!showControls)} className="server-btn flex items-center gap-1 ml-auto">
                 <FiSettings size={14} /> Player Settings
               </button>
