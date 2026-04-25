@@ -45,6 +45,7 @@ export default function WatchPage() {
 
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fakeFullscreen, setFakeFullscreen] = useState(false);
   const [activeServer, setActiveServer] = useState(() => localStorage.getItem('sv-preferred-server') || STREAMING_SERVERS[0].id);
   const [theaterMode, setTheaterMode] = useState(false);
   const [season, setSeason] = useState(1);
@@ -98,21 +99,32 @@ export default function WatchPage() {
   const toggleFullscreen = useCallback(async () => {
     const el = playerContainerRef.current;
     if (!el) return;
+    const doc = document as any;
+    const isFS = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
+
+    // Detect iOS — Fullscreen API on arbitrary elements is not supported on iPhone
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+
+    if (fakeFullscreen) {
+      setFakeFullscreen(false);
+      return;
+    }
+
+    if (isIOS) {
+      // iPhone: use CSS-based fullscreen (fills viewport). User can also rotate device.
+      setFakeFullscreen(true);
+      return;
+    }
+
     try {
-      const doc = document as any;
-      const isFS = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
       if (!isFS) {
         if (el.requestFullscreen) await el.requestFullscreen();
         else if ((el as any).webkitRequestFullscreen) (el as any).webkitRequestFullscreen();
-        else if ((el as any).webkitEnterFullscreen) (el as any).webkitEnterFullscreen();
         else if ((el as any).mozRequestFullScreen) (el as any).mozRequestFullScreen();
         else if ((el as any).msRequestFullscreen) (el as any).msRequestFullscreen();
         else {
-          // iOS fallback: try the iframe directly
-          const iframe = el.querySelector('iframe');
-          if (iframe && (iframe as any).webkitEnterFullscreen) {
-            (iframe as any).webkitEnterFullscreen();
-          }
+          // Last-ditch: CSS fullscreen
+          setFakeFullscreen(true);
         }
       } else {
         if (doc.exitFullscreen) await doc.exitFullscreen();
@@ -121,9 +133,27 @@ export default function WatchPage() {
         else if (doc.msExitFullscreen) doc.msExitFullscreen();
       }
     } catch (e) {
-      console.warn('Fullscreen not supported', e);
+      console.warn('Fullscreen API failed, using CSS fallback', e);
+      setFakeFullscreen(true);
     }
-  }, []);
+  }, [fakeFullscreen]);
+
+  // Lock body scroll & hide overflow during fake fullscreen
+  useEffect(() => {
+    if (fakeFullscreen) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => { document.body.style.overflow = prev; };
+    }
+  }, [fakeFullscreen]);
+
+  // Allow ESC to exit fake fullscreen
+  useEffect(() => {
+    if (!fakeFullscreen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFakeFullscreen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [fakeFullscreen]);
 
   const server = STREAMING_SERVERS.find(s => s.id === activeServer) || STREAMING_SERVERS[0];
 
@@ -160,8 +190,8 @@ export default function WatchPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {!theaterMode && !isFullscreen && <Navbar />}
-      <div className={`${theaterMode || isFullscreen ? '' : 'pt-16'} max-w-[1400px] mx-auto px-2 sm:px-4`}>
+      {!theaterMode && !isFullscreen && !fakeFullscreen && <Navbar />}
+      <div className={`${theaterMode || isFullscreen || fakeFullscreen ? '' : 'pt-16'} max-w-[1400px] mx-auto px-2 sm:px-4`}>
         {!isFullscreen && (
           <div className="flex items-center gap-3 py-3">
             <Link to={`/${resolvedType}/${movieId}`} className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 text-sm">
@@ -173,7 +203,7 @@ export default function WatchPage() {
           </div>
         )}
 
-        {!isFullscreen && (
+        {!isFullscreen && !fakeFullscreen && (
           <h1 className="font-display text-2xl text-foreground mb-3">
             {title} {isTV && `S${season}E${episode}`}
           </h1>
@@ -182,9 +212,10 @@ export default function WatchPage() {
         {/* Player */}
         <div
           ref={playerContainerRef}
-          className={`relative bg-card rounded-xl overflow-hidden border border-border/30 shadow-2xl ${
+          className={`relative bg-card overflow-hidden border-border/30 shadow-2xl ${
+            fakeFullscreen ? 'fixed inset-0 z-[9999] w-screen h-[100dvh] rounded-none border-none bg-black' :
             isFullscreen ? 'w-screen h-screen rounded-none border-none' :
-            theaterMode ? 'h-[85vh]' : 'aspect-video'
+            theaterMode ? 'h-[85vh] rounded-xl border' : 'aspect-video rounded-xl border'
           }`}
         >
           <iframe
@@ -232,10 +263,22 @@ export default function WatchPage() {
               </button>
             </div>
           </div>
+
+          {/* Always-visible exit button for fake fullscreen (iOS) */}
+          {fakeFullscreen && (
+            <button
+              onClick={() => setFakeFullscreen(false)}
+              className="absolute top-3 right-3 z-[10000] bg-black/70 text-white rounded-full p-2 backdrop-blur-sm border border-white/20 active:scale-95 transition"
+              title="Exit fullscreen"
+              aria-label="Exit fullscreen"
+            >
+              <FiMinimize2 size={20} />
+            </button>
+          )}
         </div>
 
         {/* Controls below player */}
-        {!isFullscreen && (
+        {!isFullscreen && !fakeFullscreen && (
           <>
             <div className="flex items-center gap-2 mt-3 flex-wrap">
               <button onClick={() => setTheaterMode(!theaterMode)} className="server-btn flex items-center gap-1">
