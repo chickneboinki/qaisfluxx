@@ -190,8 +190,8 @@ export default function WatchPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {!theaterMode && !isFullscreen && <Navbar />}
-      <div className={`${theaterMode || isFullscreen ? '' : 'pt-16'} max-w-[1400px] mx-auto px-2 sm:px-4`}>
+      {!theaterMode && !isFullscreen && !fakeFullscreen && <Navbar />}
+      <div className={`${theaterMode || isFullscreen || fakeFullscreen ? '' : 'pt-16'} max-w-[1400px] mx-auto px-2 sm:px-4`}>
         {!isFullscreen && (
           <div className="flex items-center gap-3 py-3">
             <Link to={`/${resolvedType}/${movieId}`} className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 text-sm">
