@@ -45,6 +45,7 @@ export default function WatchPage() {
 
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fakeFullscreen, setFakeFullscreen] = useState(false);
   const [activeServer, setActiveServer] = useState(() => localStorage.getItem('sv-preferred-server') || STREAMING_SERVERS[0].id);
   const [theaterMode, setTheaterMode] = useState(false);
   const [season, setSeason] = useState(1);
@@ -98,21 +99,32 @@ export default function WatchPage() {
   const toggleFullscreen = useCallback(async () => {
     const el = playerContainerRef.current;
     if (!el) return;
+    const doc = document as any;
+    const isFS = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
+
+    // Detect iOS — Fullscreen API on arbitrary elements is not supported on iPhone
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+
+    if (fakeFullscreen) {
+      setFakeFullscreen(false);
+      return;
+    }
+
+    if (isIOS) {
+      // iPhone: use CSS-based fullscreen (fills viewport). User can also rotate device.
+      setFakeFullscreen(true);
+      return;
+    }
+
     try {
-      const doc = document as any;
-      const isFS = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
       if (!isFS) {
         if (el.requestFullscreen) await el.requestFullscreen();
         else if ((el as any).webkitRequestFullscreen) (el as any).webkitRequestFullscreen();
-        else if ((el as any).webkitEnterFullscreen) (el as any).webkitEnterFullscreen();
         else if ((el as any).mozRequestFullScreen) (el as any).mozRequestFullScreen();
         else if ((el as any).msRequestFullscreen) (el as any).msRequestFullscreen();
         else {
-          // iOS fallback: try the iframe directly
-          const iframe = el.querySelector('iframe');
-          if (iframe && (iframe as any).webkitEnterFullscreen) {
-            (iframe as any).webkitEnterFullscreen();
-          }
+          // Last-ditch: CSS fullscreen
+          setFakeFullscreen(true);
         }
       } else {
         if (doc.exitFullscreen) await doc.exitFullscreen();
@@ -121,9 +133,27 @@ export default function WatchPage() {
         else if (doc.msExitFullscreen) doc.msExitFullscreen();
       }
     } catch (e) {
-      console.warn('Fullscreen not supported', e);
+      console.warn('Fullscreen API failed, using CSS fallback', e);
+      setFakeFullscreen(true);
     }
-  }, []);
+  }, [fakeFullscreen]);
+
+  // Lock body scroll & hide overflow during fake fullscreen
+  useEffect(() => {
+    if (fakeFullscreen) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => { document.body.style.overflow = prev; };
+    }
+  }, [fakeFullscreen]);
+
+  // Allow ESC to exit fake fullscreen
+  useEffect(() => {
+    if (!fakeFullscreen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFakeFullscreen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [fakeFullscreen]);
 
   const server = STREAMING_SERVERS.find(s => s.id === activeServer) || STREAMING_SERVERS[0];
 
