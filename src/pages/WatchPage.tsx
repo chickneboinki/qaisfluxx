@@ -263,10 +263,22 @@ export default function WatchPage() {
               </button>
             </div>
           </div>
+
+          {/* Always-visible exit button for fake fullscreen (iOS) */}
+          {fakeFullscreen && (
+            <button
+              onClick={() => setFakeFullscreen(false)}
+              className="absolute top-3 right-3 z-[10000] bg-black/70 text-white rounded-full p-2 backdrop-blur-sm border border-white/20 active:scale-95 transition"
+              title="Exit fullscreen"
+              aria-label="Exit fullscreen"
+            >
+              <FiMinimize2 size={20} />
+            </button>
+          )}
         </div>
 
         {/* Controls below player */}
-        {!isFullscreen && (
+        {!isFullscreen && !fakeFullscreen && (
           <>
             <div className="flex items-center gap-2 mt-3 flex-wrap">
               <button onClick={() => setTheaterMode(!theaterMode)} className="server-btn flex items-center gap-1">
