@@ -203,7 +203,7 @@ export default function WatchPage() {
           </div>
         )}
 
-        {!isFullscreen && (
+        {!isFullscreen && !fakeFullscreen && (
           <h1 className="font-display text-2xl text-foreground mb-3">
             {title} {isTV && `S${season}E${episode}`}
           </h1>
@@ -212,9 +212,10 @@ export default function WatchPage() {
         {/* Player */}
         <div
           ref={playerContainerRef}
-          className={`relative bg-card rounded-xl overflow-hidden border border-border/30 shadow-2xl ${
+          className={`relative bg-card overflow-hidden border-border/30 shadow-2xl ${
+            fakeFullscreen ? 'fixed inset-0 z-[9999] w-screen h-[100dvh] rounded-none border-none bg-black' :
             isFullscreen ? 'w-screen h-screen rounded-none border-none' :
-            theaterMode ? 'h-[85vh]' : 'aspect-video'
+            theaterMode ? 'h-[85vh] rounded-xl border' : 'aspect-video rounded-xl border'
           }`}
         >
           <iframe
