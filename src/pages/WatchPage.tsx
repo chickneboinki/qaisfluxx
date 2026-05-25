@@ -23,6 +23,39 @@ const CAPTION_LANGUAGES = [
 
 const ANIME_GENRE_IDS = [16];
 
+type PlayerServer = {
+  id: string;
+  name: string;
+  url: (id: number, type?: string, s?: number, e?: number, lang?: string) => string;
+};
+
+const ANIME_DUB_SERVERS: readonly PlayerServer[] = [
+  {
+    id: 'dropfile-dub',
+    name: 'Anime Dub',
+    url: (id, type = 'movie', s, e, lang = 'en') => {
+      const caption = encodeURIComponent(lang || 'en');
+      return type === 'tv' && s && e
+        ? `https://dropfile.cc/player/tv/${id}/${s}/${e}?audio=dub&lang=${caption}`
+        : `https://dropfile.cc/player/movie/${id}?audio=dub&lang=${caption}`;
+    },
+  },
+  {
+    id: 'vidsrccc-dub',
+    name: 'VidSrc.cc Dub',
+    url: (id, type = 'movie', s, e) => type === 'tv' && s && e
+      ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}?autoPlay=true&dub=true`
+      : `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true&dub=true`,
+  },
+  {
+    id: 'vidlink-dub',
+    name: 'VidLink Dub',
+    url: (id, type = 'movie', s, e) => type === 'tv' && s && e
+      ? `https://vidlink.pro/tv/${id}/${s}/${e}?dub=true&autoplay=true`
+      : `https://vidlink.pro/movie/${id}?dub=true&autoplay=true`,
+  },
+];
+
 export default function WatchPage() {
   const { type, id } = useParams<{ type: string; id: string }>();
   const movieId = Number(id) || 0;
@@ -64,6 +97,15 @@ export default function WatchPage() {
   useEffect(() => { localStorage.setItem('sv-preferred-server', activeServer); }, [activeServer]);
   useEffect(() => { localStorage.setItem('sv-caption-lang', captionLang); }, [captionLang]);
   useEffect(() => { localStorage.setItem('sv-audio-pref', audioPref); }, [audioPref]);
+
+  useEffect(() => {
+    if (isAnime && audioPref === 'dub' && !ANIME_DUB_SERVERS.some(s => s.id === activeServer)) {
+      setActiveServer(ANIME_DUB_SERVERS[0].id);
+    }
+    if (audioPref === 'sub' && !STREAMING_SERVERS.some(s => s.id === activeServer)) {
+      setActiveServer(STREAMING_SERVERS[0].id);
+    }
+  }, [activeServer, audioPref, isAnime]);
 
   // Listen for fullscreen changes (cross-browser)
   useEffect(() => {
@@ -155,39 +197,20 @@ export default function WatchPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [fakeFullscreen]);
 
-  const server = STREAMING_SERVERS.find(s => s.id === activeServer) || STREAMING_SERVERS[0];
-
-  // Providers that genuinely support an English dub flag for anime via TMDB.
-  // When the user toggles DUB, we override the embed URL with one of these.
-  const DUB_PROVIDERS: Record<string, (id: number, type: string, s?: number, e?: number) => string> = {
-    vidsrccc: (id, type, s, e) => type === 'tv' && s && e
-      ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}?autoPlay=true&dub=true`
-      : `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true&dub=true`,
-    autoembed: (id, type, s, e) => type === 'tv' && s && e
-      ? `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}?lang=dub`
-      : `https://player.autoembed.cc/embed/movie/${id}?lang=dub`,
-    vidlink: (id, type, s, e) => type === 'tv' && s && e
-      ? `https://vidlink.pro/tv/${id}/${s}/${e}?dub=true&autoplay=true`
-      : `https://vidlink.pro/movie/${id}?dub=true&autoplay=true`,
-    moviesapi: (id, type, s, e) => type === 'tv' && s && e
-      ? `https://moviesapi.club/tv/${id}-${s}-${e}?dub=true`
-      : `https://moviesapi.club/movie/${id}?dub=true`,
-  };
+  const baseServer = STREAMING_SERVERS.find(s => s.id === activeServer) || STREAMING_SERVERS[0];
+  const dubServer = isAnime && audioPref === 'dub'
+    ? ANIME_DUB_SERVERS.find(s => s.id === activeServer) || ANIME_DUB_SERVERS[0]
+    : null;
+  const server = dubServer || baseServer;
 
   const getEmbedUrl = () => {
-    // Anime + DUB: force a dub-capable provider URL so it actually plays English audio
-    if (isAnime && audioPref === 'dub') {
-      const dubBuilder = DUB_PROVIDERS[activeServer] || DUB_PROVIDERS.vidsrccc;
-      let dubUrl = isTV
-        ? dubBuilder(movieId, resolvedType, season, episode)
-        : dubBuilder(movieId, resolvedType);
-      if (captionLang) dubUrl += (dubUrl.includes('?') ? '&' : '?') + `sub_lang=${captionLang}`;
-      return dubUrl;
-    }
+    if (dubServer) return isTV
+      ? dubServer.url(movieId, resolvedType, season, episode, captionLang)
+      : dubServer.url(movieId, resolvedType, undefined, undefined, captionLang);
 
     let url = isTV
-      ? server.url(movieId, resolvedType, season, episode)
-      : server.url(movieId, resolvedType);
+      ? baseServer.url(movieId, resolvedType, season, episode)
+      : baseServer.url(movieId, resolvedType);
     const params = new URLSearchParams();
     if (captionLang) params.set('sub_lang', captionLang);
     params.set('autoplay', '1');
@@ -198,8 +221,9 @@ export default function WatchPage() {
   };
 
   const tryNextServer = () => {
-    const idx = STREAMING_SERVERS.findIndex(s => s.id === activeServer);
-    setActiveServer(STREAMING_SERVERS[(idx + 1) % STREAMING_SERVERS.length].id);
+    const availableServers = isAnime && audioPref === 'dub' ? ANIME_DUB_SERVERS : STREAMING_SERVERS;
+    const idx = availableServers.findIndex(s => s.id === activeServer);
+    setActiveServer(availableServers[(idx + 1) % availableServers.length].id);
   };
 
   const title = detail?.title || detail?.name || 'Loading...';
@@ -317,7 +341,7 @@ export default function WatchPage() {
                         🇺🇸 DUB (English Dubbed)
                       </button>
                     </div>
-                    <p className="text-xs text-muted-foreground/60 mt-1">Audio track availability depends on the streaming server.</p>
+                    <p className="text-xs text-muted-foreground/60 mt-1">Dub uses anime-specific sources; if one does not load, use Try Next.</p>
                   </div>
                 )}
 
@@ -362,7 +386,7 @@ export default function WatchPage() {
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
-                {STREAMING_SERVERS.map(s => (
+                {(isAnime && audioPref === 'dub' ? ANIME_DUB_SERVERS : STREAMING_SERVERS).map(s => (
                   <button key={s.id} onClick={() => setActiveServer(s.id)} className={btnClass(activeServer === s.id)}>
                     <span className={`inline-block w-2 h-2 rounded-full mr-1.5 ${activeServer === s.id ? 'bg-emerald-400' : 'bg-muted-foreground/40'}`} />
                     {s.name}
