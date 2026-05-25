@@ -23,6 +23,39 @@ const CAPTION_LANGUAGES = [
 
 const ANIME_GENRE_IDS = [16];
 
+type PlayerServer = {
+  id: string;
+  name: string;
+  url: (id: number, type?: string, s?: number, e?: number, lang?: string) => string;
+};
+
+const ANIME_DUB_SERVERS: readonly PlayerServer[] = [
+  {
+    id: 'dropfile-dub',
+    name: 'Anime Dub',
+    url: (id, type = 'movie', s, e, lang = 'en') => {
+      const caption = encodeURIComponent(lang || 'en');
+      return type === 'tv' && s && e
+        ? `https://dropfile.cc/player/tv/${id}/${s}/${e}?audio=dub&lang=${caption}`
+        : `https://dropfile.cc/player/movie/${id}?audio=dub&lang=${caption}`;
+    },
+  },
+  {
+    id: 'vidsrccc-dub',
+    name: 'VidSrc.cc Dub',
+    url: (id, type = 'movie', s, e) => type === 'tv' && s && e
+      ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}?autoPlay=true&dub=true`
+      : `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true&dub=true`,
+  },
+  {
+    id: 'vidlink-dub',
+    name: 'VidLink Dub',
+    url: (id, type = 'movie', s, e) => type === 'tv' && s && e
+      ? `https://vidlink.pro/tv/${id}/${s}/${e}?dub=true&autoplay=true`
+      : `https://vidlink.pro/movie/${id}?dub=true&autoplay=true`,
+  },
+];
+
 export default function WatchPage() {
   const { type, id } = useParams<{ type: string; id: string }>();
   const movieId = Number(id) || 0;
