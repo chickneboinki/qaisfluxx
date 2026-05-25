@@ -157,19 +157,39 @@ export default function WatchPage() {
 
   const server = STREAMING_SERVERS.find(s => s.id === activeServer) || STREAMING_SERVERS[0];
 
+  // Providers that genuinely support an English dub flag for anime via TMDB.
+  // When the user toggles DUB, we override the embed URL with one of these.
+  const DUB_PROVIDERS: Record<string, (id: number, type: string, s?: number, e?: number) => string> = {
+    vidsrccc: (id, type, s, e) => type === 'tv' && s && e
+      ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}?autoPlay=true&dub=true`
+      : `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true&dub=true`,
+    autoembed: (id, type, s, e) => type === 'tv' && s && e
+      ? `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}?lang=dub`
+      : `https://player.autoembed.cc/embed/movie/${id}?lang=dub`,
+    vidlink: (id, type, s, e) => type === 'tv' && s && e
+      ? `https://vidlink.pro/tv/${id}/${s}/${e}?dub=true&autoplay=true`
+      : `https://vidlink.pro/movie/${id}?dub=true&autoplay=true`,
+    moviesapi: (id, type, s, e) => type === 'tv' && s && e
+      ? `https://moviesapi.club/tv/${id}-${s}-${e}?dub=true`
+      : `https://moviesapi.club/movie/${id}?dub=true`,
+  };
+
   const getEmbedUrl = () => {
+    // Anime + DUB: force a dub-capable provider URL so it actually plays English audio
+    if (isAnime && audioPref === 'dub') {
+      const dubBuilder = DUB_PROVIDERS[activeServer] || DUB_PROVIDERS.vidsrccc;
+      let dubUrl = isTV
+        ? dubBuilder(movieId, resolvedType, season, episode)
+        : dubBuilder(movieId, resolvedType);
+      if (captionLang) dubUrl += (dubUrl.includes('?') ? '&' : '?') + `sub_lang=${captionLang}`;
+      return dubUrl;
+    }
+
     let url = isTV
       ? server.url(movieId, resolvedType, season, episode)
       : server.url(movieId, resolvedType);
     const params = new URLSearchParams();
-
-    if (captionLang) {
-      params.set('sub_lang', captionLang);
-    }
-    if (isAnime && audioPref === 'dub') {
-      params.set('audio', 'eng');
-    }
-    // Always add autoplay so the movie starts immediately
+    if (captionLang) params.set('sub_lang', captionLang);
     params.set('autoplay', '1');
     params.set('auto_play', '1');
     const qs = params.toString();
