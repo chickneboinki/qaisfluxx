@@ -341,7 +341,7 @@ export default function WatchPage() {
                         🇺🇸 DUB (English Dubbed)
                       </button>
                     </div>
-                    <p className="text-xs text-muted-foreground/60 mt-1">Audio track availability depends on the streaming server.</p>
+                    <p className="text-xs text-muted-foreground/60 mt-1">Dub uses anime-specific sources; if one does not load, use Try Next.</p>
                   </div>
                 )}
 
@@ -386,7 +386,7 @@ export default function WatchPage() {
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
-                {STREAMING_SERVERS.map(s => (
+                {(isAnime && audioPref === 'dub' ? ANIME_DUB_SERVERS : STREAMING_SERVERS).map(s => (
                   <button key={s.id} onClick={() => setActiveServer(s.id)} className={btnClass(activeServer === s.id)}>
                     <span className={`inline-block w-2 h-2 rounded-full mr-1.5 ${activeServer === s.id ? 'bg-emerald-400' : 'bg-muted-foreground/40'}`} />
                     {s.name}
