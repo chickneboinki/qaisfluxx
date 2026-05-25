@@ -98,6 +98,15 @@ export default function WatchPage() {
   useEffect(() => { localStorage.setItem('sv-caption-lang', captionLang); }, [captionLang]);
   useEffect(() => { localStorage.setItem('sv-audio-pref', audioPref); }, [audioPref]);
 
+  useEffect(() => {
+    if (isAnime && audioPref === 'dub' && !ANIME_DUB_SERVERS.some(s => s.id === activeServer)) {
+      setActiveServer(ANIME_DUB_SERVERS[0].id);
+    }
+    if (audioPref === 'sub' && !STREAMING_SERVERS.some(s => s.id === activeServer)) {
+      setActiveServer(STREAMING_SERVERS[0].id);
+    }
+  }, [activeServer, audioPref, isAnime]);
+
   // Listen for fullscreen changes (cross-browser)
   useEffect(() => {
     const handler = () => {
