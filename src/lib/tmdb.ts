@@ -184,16 +184,15 @@ export const DOWNLOAD_PROVIDERS = [
   { id: 'dl-moviesapi', name: 'MoviesAPI DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://moviesapi.club/tv/${id}-${s}-${e}` : `https://moviesapi.club/${type}/${id}` },
 ] as const;
 
+export const GENRES: Record<number, string> = {
+  28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime',
+  99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History',
+  27: 'Horror', 10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Sci-Fi',
+  10770: 'TV Movie', 53: 'Thriller', 10752: 'War', 37: 'Western',
+};
 
+export const GENRE_LIST = Object.entries(GENRES).map(([id, name]) => ({ id, name }));
 
-export const DOWNLOAD_PROVIDERS = [
-  { id: 'rgshows', name: 'RGShows', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://db.rgshows.me/tv/${id}/${s}/${e}` : `https://db.rgshows.me/${type}/${id}` },
-  { id: 'dl-vidsrc', name: 'VidSrc DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://dl.vidsrc.vip/tv/${id}/${s}/${e}` : `https://dl.vidsrc.vip/${type}/${id}` },
-  { id: 'dl-embedsu', name: 'EmbedSu DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://dl.embed.su/tv/${id}/${s}/${e}` : `https://dl.embed.su/${type}/${id}` },
-  { id: 'fmovies', name: 'FMovies', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://fmovies.ps/tv/${id}/${s}/${e}` : `https://fmovies.ps/${type}/${id}` },
-  { id: 'dl-autoembed', name: 'AutoEmbed DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://autoembed.co/download/tv/tmdb/${id}-${s}-${e}` : `https://autoembed.co/download/${type}/tmdb/${id}` },
-  { id: 'dl-moviesapi', name: 'MoviesAPI DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://moviesapi.club/tv/${id}-${s}-${e}` : `https://moviesapi.club/${type}/${id}` },
-] as const;
 
 export const FREE_SOURCES = [
   { id: 'youtube', name: 'YouTube Movies' },
