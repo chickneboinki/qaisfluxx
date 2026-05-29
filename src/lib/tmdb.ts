@@ -173,7 +173,35 @@ export const STREAMING_SERVERS: StreamingServer[] = [
   { id: 'vidsrcicu', name: 'VidSrc.icu', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidsrc.icu/embed/tv/${id}/${s}/${e}` : `https://vidsrc.icu/embed/${type}/${id}` },
   { id: 'frembed', name: 'Frembed', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://frembed.pro/api/tv/${id}/${s}/${e}` : `https://frembed.pro/api/${type}/${id}` },
   { id: 'cinescrape', name: 'CineScrape', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://cinescrape.com/tv/${id}/${s}/${e}` : `https://cinescrape.com/${type}/${id}` },
+
+  // 🔥 EXTRA NEW RELEASES (added — best for brand-new movies like Tuner, etc.)
+  { id: 'vidsrcsu', name: 'VidSrc.su', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidsrc.su/embed/tv/${id}/${s}/${e}` : `https://vidsrc.su/embed/${type}/${id}` },
+  { id: 'vidsrcvip', name: 'VidSrc.vip', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidsrc.vip/embed/tv/${id}/${s}/${e}` : `https://vidsrc.vip/embed/${type}/${id}` },
+  { id: 'vidfast', name: 'VidFast', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true` },
+  { id: 'vidora', name: 'Vidora', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidora.su/tv/${id}/${s}/${e}?autoplay=true` : `https://vidora.su/movie/${id}?autoplay=true` },
+  { id: 'vidjoy', name: 'VidJoy', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidjoy.pro/embed/tv/${id}/${s}/${e}` : `https://vidjoy.pro/embed/${type}/${id}` },
+  { id: 'spencer', name: 'Spencer Devs', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://spencerdevs.xyz/tv/${id}/${s}/${e}` : `https://spencerdevs.xyz/movie/${id}` },
+  { id: 'flicky', name: 'Flicky', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://flicky.host/embed/tv?id=${id}/${s}/${e}` : `https://flicky.host/embed/movie?id=${id}` },
+  { id: '111movies', name: '111Movies', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://111movies.com/tv/${id}/${s}/${e}` : `https://111movies.com/movie/${id}` },
+  { id: 'frembedfr', name: 'Frembed FR', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://frembed.icu/api/serie.php?id=${id}&sa=${s}&epi=${e}` : `https://frembed.icu/api/film.php?id=${id}` },
+
+  // 💎 EXTRA 4K / HD
+  { id: 'embed2', name: 'Embed.dev', category: '4k', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://embed.dev/embed/tv/${id}/${s}/${e}` : `https://embed.dev/embed/${type}/${id}` },
+  { id: 'primebox', name: 'PrimeBox', category: '4k', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://primebox.xyz/embed/tv/${id}/${s}/${e}` : `https://primebox.xyz/embed/${type}/${id}` },
+  { id: 'iframevideo', name: 'IframeVideo', category: '4k', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://iframe.video/embed/tv/${id}/${s}/${e}` : `https://iframe.video/embed/${type}/${id}` },
+
+  // ⚡ EXTRA FAST
+  { id: 'warezcdn', name: 'WarezCDN', category: 'fast', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://warezcdn.link/embed/serie/${id}/${s}/${e}` : `https://warezcdn.link/embed/filme/${id}` },
+  { id: 'streamflix', name: 'StreamFlix', category: 'fast', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://watch.streamflix.one/tv/${id}/watch?season=${s}&episode=${e}` : `https://watch.streamflix.one/movie/${id}/watch` },
+  { id: 'gomo', name: 'Gomo.to', category: 'fast', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://gomo.to/show/${id}/${s}/${e}` : `https://gomo.to/movie/${id}` },
+
+  // 🛡️ EXTRA BACKUP
+  { id: 'vidsrcdev', name: 'VidSrc.dev', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidsrc.dev/embed/tv/${id}/${s}/${e}` : `https://vidsrc.dev/embed/${type}/${id}` },
+  { id: 'vidsrcrip', name: 'VidSrc.rip', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidsrc.rip/embed/tv/${id}/${s}/${e}` : `https://vidsrc.rip/embed/${type}/${id}` },
+  { id: 'twoembedorg', name: '2Embed.org', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://2embed.org/embed/tv/${id}/${s}/${e}` : `https://2embed.org/embed/${type}/${id}` },
+  { id: 'membed', name: 'MEmbed', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://membed.net/tv/${id}/${s}/${e}` : `https://membed.net/movie/${id}` },
 ];
+
 
 export const DOWNLOAD_PROVIDERS = [
   { id: 'rgshows', name: 'RGShows', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://db.rgshows.me/tv/${id}/${s}/${e}` : `https://db.rgshows.me/${type}/${id}` },
