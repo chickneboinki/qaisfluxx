@@ -89,6 +89,8 @@ export default function WatchPage() {
   const [isMuted, setIsMuted] = useState(false);
   const [audioPref, setAudioPref] = useState<'sub' | 'dub'>(() => (localStorage.getItem('sv-audio-pref') as 'sub' | 'dub') || 'sub');
   const [showDownloadProviders, setShowDownloadProviders] = useState(false);
+  const [serverCategory, setServerCategory] = useState<ServerCategory | 'all'>(() => (localStorage.getItem('sv-server-category') as ServerCategory | 'all') || 'new');
+
 
   // Detect if this is anime content
   const isAnime = detail?.genres?.some(g => ANIME_GENRE_IDS.includes(g.id)) ||
