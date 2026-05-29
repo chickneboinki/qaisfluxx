@@ -385,19 +385,39 @@ export default function WatchPage() {
             {/* Server Switcher */}
             <div className="mt-4 p-4 rounded-xl bg-card border border-border/30">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-display text-lg text-foreground tracking-wide">SERVER SELECT</h3>
-                <button onClick={tryNextServer} className="flex items-center gap-1 text-sm text-primary hover:text-primary/80 transition-colors">
+                <div>
+                  <h3 className="font-display text-lg text-foreground tracking-wide">SERVER SELECT</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">If a server is down or slow, try another category or click Try Next</p>
+                </div>
+                <button onClick={tryNextServer} className="flex items-center gap-1 text-sm text-primary hover:text-primary/80 transition-colors shrink-0">
                   <FiRefreshCw size={14} /> Try Next
                 </button>
               </div>
+
+              {/* Category tabs (hidden in anime-dub mode) */}
+              {!(isAnime && audioPref === 'dub') && (
+                <div className="flex flex-wrap gap-2 mb-3 pb-3 border-b border-border/30">
+                  <button onClick={() => setServerCategory('all')} className={btnClass(serverCategory === 'all')}>All</button>
+                  {SERVER_CATEGORIES.map(c => (
+                    <button key={c.id} onClick={() => setServerCategory(c.id)} className={btnClass(serverCategory === c.id)} title={c.description}>
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div className="flex flex-wrap gap-2">
-                {(isAnime && audioPref === 'dub' ? ANIME_DUB_SERVERS : STREAMING_SERVERS).map(s => (
+                {(isAnime && audioPref === 'dub'
+                  ? ANIME_DUB_SERVERS
+                  : (serverCategory === 'all' ? STREAMING_SERVERS : STREAMING_SERVERS.filter(s => 'category' in s && s.category === serverCategory))
+                ).map(s => (
                   <button key={s.id} onClick={() => setActiveServer(s.id)} className={btnClass(activeServer === s.id)}>
                     <span className={`inline-block w-2 h-2 rounded-full mr-1.5 ${activeServer === s.id ? 'bg-emerald-400' : 'bg-muted-foreground/40'}`} />
                     {s.name}
                   </button>
                 ))}
               </div>
+
             </div>
           </>
         )}
