@@ -184,15 +184,7 @@ export const DOWNLOAD_PROVIDERS = [
   { id: 'dl-moviesapi', name: 'MoviesAPI DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://moviesapi.club/tv/${id}-${s}-${e}` : `https://moviesapi.club/${type}/${id}` },
 ] as const;
 
-  { id: 'vidsrcicu', name: 'VidSrc.icu', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://vidsrc.icu/embed/tv/${id}/${s}/${e}` : `https://vidsrc.icu/embed/${type}/${id}` },
-  { id: 'vidsrccc', name: 'VidSrc.cc', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}` : `https://vidsrc.cc/v2/embed/${type}/${id}` },
-  { id: 'vidlink', name: 'VidLink', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://vidlink.pro/tv/${id}/${s}/${e}` : `https://vidlink.pro/${type}/${id}` },
-  { id: 'moviee', name: 'Moviee', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://moviee.tv/embed/tv/${id}?s=${s}&e=${e}` : `https://moviee.tv/embed/${type}/${id}` },
-  { id: 'vidbinge', name: 'VidBinge', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://vidbinge.dev/embed/tv/${id}/${s}/${e}` : `https://vidbinge.dev/embed/${type}/${id}` },
-  { id: 'rivestream', name: 'RiveStream', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://rivestream.xyz/embed?type=tv&id=${id}&season=${s}&episode=${e}` : `https://rivestream.xyz/embed?type=${type}&id=${id}` },
-  { id: 'frembed', name: 'Frembed', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://frembed.pro/api/tv/${id}/${s}/${e}` : `https://frembed.pro/api/${type}/${id}` },
-  { id: 'cinescrape', name: 'CineScrape', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://cinescrape.com/tv/${id}/${s}/${e}` : `https://cinescrape.com/${type}/${id}` },
-] as const;
+
 
 export const DOWNLOAD_PROVIDERS = [
   { id: 'rgshows', name: 'RGShows', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://db.rgshows.me/tv/${id}/${s}/${e}` : `https://db.rgshows.me/${type}/${id}` },
