@@ -96,6 +96,8 @@ export default function WatchPage() {
   const isAnime = detail?.genres?.some(g => ANIME_GENRE_IDS.includes(g.id)) ||
     detail?.genre_ids?.some(gid => ANIME_GENRE_IDS.includes(gid)) ||
     detail?.original_language === 'ja';
+  useEffect(() => { localStorage.setItem('sv-preferred-server', activeServer); }, [activeServer]);
+  useEffect(() => { localStorage.setItem('sv-server-category', serverCategory); }, [serverCategory]);
 
   useEffect(() => { localStorage.setItem('sv-preferred-server', activeServer); }, [activeServer]);
   useEffect(() => { localStorage.setItem('sv-caption-lang', captionLang); }, [captionLang]);
