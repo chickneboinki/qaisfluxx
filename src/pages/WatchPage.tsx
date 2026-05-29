@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { FiChevronLeft, FiMaximize2, FiMinimize2, FiRefreshCw, FiSkipForward, FiSkipBack, FiSettings, FiVolume2, FiVolumeX, FiDownload } from 'react-icons/fi';
 import Navbar from '@/components/Navbar';
-import { STREAMING_SERVERS, DOWNLOAD_PROVIDERS } from '@/lib/tmdb';
+import { STREAMING_SERVERS, DOWNLOAD_PROVIDERS, SERVER_CATEGORIES, type ServerCategory } from '@/lib/tmdb';
+
 import { useMovieDetail, useTVDetail } from '@/hooks/useTMDB';
 import { useAuth } from '@/hooks/useAuth';
 import { useWatchHistory } from '@/hooks/useWatchHistory';
