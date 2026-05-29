@@ -120,35 +120,60 @@ export const tmdb = {
     tmdb.discover({ with_genres: genreId, sort_by: 'popularity.desc' }),
 };
 
-export const GENRES: Record<number, string> = {
-  28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime',
-  99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History',
-  27: 'Horror', 10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Sci-Fi',
-  10770: 'TV Movie', 53: 'Thriller', 10752: 'War', 37: 'Western',
+export type ServerCategory = 'new' | '4k' | 'fast' | 'multi' | 'backup';
+
+export const SERVER_CATEGORIES: { id: ServerCategory; name: string; description: string }[] = [
+  { id: 'new', name: '🔥 New Releases', description: 'Best for early releases & latest movies' },
+  { id: '4k', name: '💎 4K / HD', description: 'High quality streams' },
+  { id: 'fast', name: '⚡ Fast', description: 'Quick load, low buffering' },
+  { id: 'multi', name: '🎯 Multi-Source', description: 'Auto-failover providers' },
+  { id: 'backup', name: '🛡️ Backup', description: 'Older but reliable' },
+];
+
+type StreamingServer = {
+  id: string;
+  name: string;
+  category: ServerCategory;
+  url: (id: number, type?: string, s?: number, e?: number) => string;
 };
 
-export const GENRE_LIST = Object.entries(GENRES).map(([id, name]) => ({ id, name }));
+export const STREAMING_SERVERS: StreamingServer[] = [
+  // 🔥 NEW RELEASES — best for early releases / latest movies
+  { id: 'vidsrccc', name: 'VidSrc.cc', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}` : `https://vidsrc.cc/v2/embed/${type}/${id}` },
+  { id: 'vidlink', name: 'VidLink Pro', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidlink.pro/tv/${id}/${s}/${e}` : `https://vidlink.pro/${type}/${id}` },
+  { id: 'embedapi', name: 'Embed-API', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://embed-api.stream/embed/tv/${id}/${s}/${e}` : `https://embed-api.stream/embed/${type}/${id}` },
+  { id: 'nexstream', name: 'NexStream', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://api.codespecters.com/embed/tv/${id}/${s}/${e}` : `https://api.codespecters.com/embed/${type}/${id}` },
+  { id: 'vidzee', name: 'VidZee', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://player.vidzee.wtf/embed/tv/${id}/${s}/${e}` : `https://player.vidzee.wtf/embed/${type}/${id}` },
+  { id: 'xprime', name: 'XPrime', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://xprime.tv/watch/${id}/${s}/${e}` : `https://xprime.tv/watch/${id}` },
 
-export const STREAMING_SERVERS = [
-  { id: 'vidsrc', name: 'VidSrc', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://vidsrc.xyz/embed/tv/${id}/${s}/${e}` : `https://vidsrc.xyz/embed/${type}/${id}` },
-  { id: 'vidsrc2', name: 'VidSrc2', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://vidsrc.to/embed/tv/${id}/${s}/${e}` : `https://vidsrc.to/embed/${type}/${id}` },
-  { id: 'embedsu', name: 'EmbedSu', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://embed.su/embed/tv/${id}/${s}/${e}` : `https://embed.su/embed/${type}/${id}` },
-  { id: 'autoembed', name: 'AutoEmbed', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}` : `https://autoembed.co/${type}/tmdb/${id}` },
-  { id: 'superembed', name: 'SuperEmbed', url: (id: number, _type = 'movie', s?: number, e?: number) => s && e ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}` : `https://multiembed.mov/?video_id=${id}&tmdb=1` },
-  { id: 'smashy', name: 'SmashyStream', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://player.smashy.stream/tv/${id}?s=${s}&e=${e}` : `https://player.smashy.stream/${type}/${id}` },
-  { id: 'nontongo', name: 'NontonGo', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/${type}/${id}` },
-  { id: 'moviesapi', name: 'MoviesAPI', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://moviesapi.club/tv/${id}-${s}-${e}` : `https://moviesapi.club/${type}/${id}` },
-  { id: 'vidsrcnl', name: 'VidSrc.nl', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://player.vidsrc.nl/embed/tv/${id}/${s}/${e}` : `https://player.vidsrc.nl/embed/${type}/${id}` },
-  { id: 'twoembed', name: '2Embed', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}` },
-  { id: 'vidsrcicu', name: 'VidSrc.icu', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://vidsrc.icu/embed/tv/${id}/${s}/${e}` : `https://vidsrc.icu/embed/${type}/${id}` },
-  { id: 'vidsrccc', name: 'VidSrc.cc', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}` : `https://vidsrc.cc/v2/embed/${type}/${id}` },
-  { id: 'vidlink', name: 'VidLink', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://vidlink.pro/tv/${id}/${s}/${e}` : `https://vidlink.pro/${type}/${id}` },
-  { id: 'moviee', name: 'Moviee', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://moviee.tv/embed/tv/${id}?s=${s}&e=${e}` : `https://moviee.tv/embed/${type}/${id}` },
-  { id: 'vidbinge', name: 'VidBinge', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://vidbinge.dev/embed/tv/${id}/${s}/${e}` : `https://vidbinge.dev/embed/${type}/${id}` },
-  { id: 'rivestream', name: 'RiveStream', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://rivestream.xyz/embed?type=tv&id=${id}&season=${s}&episode=${e}` : `https://rivestream.xyz/embed?type=${type}&id=${id}` },
-  { id: 'frembed', name: 'Frembed', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://frembed.pro/api/tv/${id}/${s}/${e}` : `https://frembed.pro/api/${type}/${id}` },
-  { id: 'cinescrape', name: 'CineScrape', url: (id: number, type = 'movie', s?: number, e?: number) => type === 'tv' && s && e ? `https://cinescrape.com/tv/${id}/${s}/${e}` : `https://cinescrape.com/${type}/${id}` },
-] as const;
+  // 💎 4K / HD
+  { id: 'vidbinge', name: 'VidBinge 4K', category: '4k', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidbinge.dev/embed/tv/${id}/${s}/${e}` : `https://vidbinge.dev/embed/${type}/${id}` },
+  { id: 'rivestream', name: 'RiveStream HD', category: '4k', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://rivestream.xyz/embed?type=tv&id=${id}&season=${s}&episode=${e}` : `https://rivestream.xyz/embed?type=${type}&id=${id}` },
+  { id: 'cinesrc', name: 'CineSrc HD', category: '4k', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://cinesrc.st/embed/tv/${id}/${s}/${e}` : `https://cinesrc.st/embed/${type}/${id}` },
+  { id: 'streamsrc', name: 'StreamSrc', category: '4k', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://streamsrc.cc/embed/tv/${id}/${s}/${e}` : `https://streamsrc.cc/embed/${type}/${id}` },
+  { id: 'moviee', name: 'Moviee HD', category: '4k', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://moviee.tv/embed/tv/${id}?s=${s}&e=${e}` : `https://moviee.tv/embed/${type}/${id}` },
+
+  // ⚡ FAST
+  { id: 'autoembed', name: 'AutoEmbed', category: 'fast', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}` : `https://autoembed.co/${type}/tmdb/${id}` },
+  { id: 'embedsu', name: 'EmbedSu', category: 'fast', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://embed.su/embed/tv/${id}/${s}/${e}` : `https://embed.su/embed/${type}/${id}` },
+  { id: 'smashy', name: 'SmashyStream', category: 'fast', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://player.smashy.stream/tv/${id}?s=${s}&e=${e}` : `https://player.smashy.stream/${type}/${id}` },
+  { id: 'apiplayer', name: 'APIPlayer', category: 'fast', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://apiplayer.ru/embed/tv/${id}/${s}/${e}` : `https://apiplayer.ru/embed/${type}/${id}` },
+  { id: 'moviesapi', name: 'MoviesAPI', category: 'fast', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://moviesapi.club/tv/${id}-${s}-${e}` : `https://moviesapi.club/${type}/${id}` },
+
+  // 🎯 MULTI-SOURCE / FAILOVER
+  { id: 'ezvidapi', name: 'EzVidAPI', category: 'multi', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://ezvidapi.com/embed/tv/${id}/${s}/${e}` : `https://ezvidapi.com/embed/${type}/${id}` },
+  { id: 'superembed', name: 'SuperEmbed', category: 'multi', url: (id, _type, s, e) => s && e ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}` : `https://multiembed.mov/?video_id=${id}&tmdb=1` },
+  { id: 'twoembed', name: '2Embed', category: 'multi', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}` },
+  { id: 'nontongo', name: 'NontonGo', category: 'multi', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/${type}/${id}` },
+
+  // 🛡️ BACKUP (legacy / reliable)
+  { id: 'vidsrc', name: 'VidSrc.xyz', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidsrc.xyz/embed/tv/${id}/${s}/${e}` : `https://vidsrc.xyz/embed/${type}/${id}` },
+  { id: 'vidsrc2', name: 'VidSrc.to', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidsrc.to/embed/tv/${id}/${s}/${e}` : `https://vidsrc.to/embed/${type}/${id}` },
+  { id: 'vidsrcnl', name: 'VidSrc.nl', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://player.vidsrc.nl/embed/tv/${id}/${s}/${e}` : `https://player.vidsrc.nl/embed/${type}/${id}` },
+  { id: 'vidsrcicu', name: 'VidSrc.icu', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidsrc.icu/embed/tv/${id}/${s}/${e}` : `https://vidsrc.icu/embed/${type}/${id}` },
+  { id: 'frembed', name: 'Frembed', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://frembed.pro/api/tv/${id}/${s}/${e}` : `https://frembed.pro/api/${type}/${id}` },
+  { id: 'cinescrape', name: 'CineScrape', category: 'backup', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://cinescrape.com/tv/${id}/${s}/${e}` : `https://cinescrape.com/${type}/${id}` },
+];
 
 export const DOWNLOAD_PROVIDERS = [
   { id: 'rgshows', name: 'RGShows', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://db.rgshows.me/tv/${id}/${s}/${e}` : `https://db.rgshows.me/${type}/${id}` },
@@ -158,6 +183,16 @@ export const DOWNLOAD_PROVIDERS = [
   { id: 'dl-autoembed', name: 'AutoEmbed DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://autoembed.co/download/tv/tmdb/${id}-${s}-${e}` : `https://autoembed.co/download/${type}/tmdb/${id}` },
   { id: 'dl-moviesapi', name: 'MoviesAPI DL', url: (id: number, type: string, s?: number, e?: number) => type === 'tv' && s && e ? `https://moviesapi.club/tv/${id}-${s}-${e}` : `https://moviesapi.club/${type}/${id}` },
 ] as const;
+
+export const GENRES: Record<number, string> = {
+  28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime',
+  99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History',
+  27: 'Horror', 10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Sci-Fi',
+  10770: 'TV Movie', 53: 'Thriller', 10752: 'War', 37: 'Western',
+};
+
+export const GENRE_LIST = Object.entries(GENRES).map(([id, name]) => ({ id, name }));
+
 
 export const FREE_SOURCES = [
   { id: 'youtube', name: 'YouTube Movies' },

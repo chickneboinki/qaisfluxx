@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { FiChevronLeft, FiMaximize2, FiMinimize2, FiRefreshCw, FiSkipForward, FiSkipBack, FiSettings, FiVolume2, FiVolumeX, FiDownload } from 'react-icons/fi';
 import Navbar from '@/components/Navbar';
-import { STREAMING_SERVERS, DOWNLOAD_PROVIDERS } from '@/lib/tmdb';
+import { STREAMING_SERVERS, DOWNLOAD_PROVIDERS, SERVER_CATEGORIES, type ServerCategory } from '@/lib/tmdb';
+
 import { useMovieDetail, useTVDetail } from '@/hooks/useTMDB';
 import { useAuth } from '@/hooks/useAuth';
 import { useWatchHistory } from '@/hooks/useWatchHistory';
@@ -88,11 +89,15 @@ export default function WatchPage() {
   const [isMuted, setIsMuted] = useState(false);
   const [audioPref, setAudioPref] = useState<'sub' | 'dub'>(() => (localStorage.getItem('sv-audio-pref') as 'sub' | 'dub') || 'sub');
   const [showDownloadProviders, setShowDownloadProviders] = useState(false);
+  const [serverCategory, setServerCategory] = useState<ServerCategory | 'all'>(() => (localStorage.getItem('sv-server-category') as ServerCategory | 'all') || 'new');
+
 
   // Detect if this is anime content
   const isAnime = detail?.genres?.some(g => ANIME_GENRE_IDS.includes(g.id)) ||
     detail?.genre_ids?.some(gid => ANIME_GENRE_IDS.includes(gid)) ||
     detail?.original_language === 'ja';
+  useEffect(() => { localStorage.setItem('sv-preferred-server', activeServer); }, [activeServer]);
+  useEffect(() => { localStorage.setItem('sv-server-category', serverCategory); }, [serverCategory]);
 
   useEffect(() => { localStorage.setItem('sv-preferred-server', activeServer); }, [activeServer]);
   useEffect(() => { localStorage.setItem('sv-caption-lang', captionLang); }, [captionLang]);
@@ -380,19 +385,39 @@ export default function WatchPage() {
             {/* Server Switcher */}
             <div className="mt-4 p-4 rounded-xl bg-card border border-border/30">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-display text-lg text-foreground tracking-wide">SERVER SELECT</h3>
-                <button onClick={tryNextServer} className="flex items-center gap-1 text-sm text-primary hover:text-primary/80 transition-colors">
+                <div>
+                  <h3 className="font-display text-lg text-foreground tracking-wide">SERVER SELECT</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">If a server is down or slow, try another category or click Try Next</p>
+                </div>
+                <button onClick={tryNextServer} className="flex items-center gap-1 text-sm text-primary hover:text-primary/80 transition-colors shrink-0">
                   <FiRefreshCw size={14} /> Try Next
                 </button>
               </div>
+
+              {/* Category tabs (hidden in anime-dub mode) */}
+              {!(isAnime && audioPref === 'dub') && (
+                <div className="flex flex-wrap gap-2 mb-3 pb-3 border-b border-border/30">
+                  <button onClick={() => setServerCategory('all')} className={btnClass(serverCategory === 'all')}>All</button>
+                  {SERVER_CATEGORIES.map(c => (
+                    <button key={c.id} onClick={() => setServerCategory(c.id)} className={btnClass(serverCategory === c.id)} title={c.description}>
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div className="flex flex-wrap gap-2">
-                {(isAnime && audioPref === 'dub' ? ANIME_DUB_SERVERS : STREAMING_SERVERS).map(s => (
+                {(isAnime && audioPref === 'dub'
+                  ? ANIME_DUB_SERVERS
+                  : (serverCategory === 'all' ? STREAMING_SERVERS : STREAMING_SERVERS.filter(s => 'category' in s && s.category === serverCategory))
+                ).map(s => (
                   <button key={s.id} onClick={() => setActiveServer(s.id)} className={btnClass(activeServer === s.id)}>
                     <span className={`inline-block w-2 h-2 rounded-full mr-1.5 ${activeServer === s.id ? 'bg-emerald-400' : 'bg-muted-foreground/40'}`} />
                     {s.name}
                   </button>
                 ))}
               </div>
+
             </div>
           </>
         )}
