@@ -20,6 +20,8 @@ import AboutPage from "./pages/AboutPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AdminPage from "./pages/AdminPage";
 import YouTubePage from "./pages/YouTubePage";
+import ShortDramasPage from "./pages/ShortDramasPage";
+import ShortDramaDetailPage from "./pages/ShortDramaDetailPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
