@@ -28,6 +28,7 @@ export default function Navbar() {
     { to: '/category/anime', label: 'Anime' },
     { to: '/genre', label: 'Genres' },
     { to: '/youtube', label: 'YouTube' },
+    { to: '/shortdramas', label: 'Short Dramas' },
     { to: '/category/kdrama', label: 'K-Drama' },
   ];
 

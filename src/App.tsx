@@ -20,6 +20,8 @@ import AboutPage from "./pages/AboutPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AdminPage from "./pages/AdminPage";
 import YouTubePage from "./pages/YouTubePage";
+import ShortDramasPage from "./pages/ShortDramasPage";
+import ShortDramaDetailPage from "./pages/ShortDramaDetailPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -53,6 +55,8 @@ const App = () => (
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/youtube" element={<YouTubePage />} />
+          <Route path="/shortdramas" element={<ShortDramasPage />} />
+          <Route path="/shortdrama/:playlistId" element={<ShortDramaDetailPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         <AIChatbot />
