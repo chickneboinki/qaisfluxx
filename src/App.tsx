@@ -55,6 +55,8 @@ const App = () => (
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/youtube" element={<YouTubePage />} />
+          <Route path="/shortdramas" element={<ShortDramasPage />} />
+          <Route path="/shortdrama/:playlistId" element={<ShortDramaDetailPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         <AIChatbot />
