@@ -32,28 +32,63 @@ type PlayerServer = {
 
 const ANIME_DUB_SERVERS: readonly PlayerServer[] = [
   {
-    id: 'dropfile-dub',
-    name: 'Anime Dub',
-    url: (id, type = 'movie', s, e, lang = 'en') => {
-      const caption = encodeURIComponent(lang || 'en');
-      return type === 'tv' && s && e
-        ? `https://dropfile.cc/player/tv/${id}/${s}/${e}?audio=dub&lang=${caption}`
-        : `https://dropfile.cc/player/movie/${id}?audio=dub&lang=${caption}`;
-    },
+    id: 'miruro-dub',
+    name: '🥇 Miruro (Dub)',
+    url: (id, type = 'movie', s, e) => type === 'tv' && s && e
+      ? `https://www.miruro.tv/watch?id=${id}&ep=${e}&type=tv&dub=true`
+      : `https://www.miruro.tv/watch?id=${id}&type=movie&dub=true`,
   },
   {
     id: 'vidsrccc-dub',
-    name: 'VidSrc.cc Dub',
+    name: 'VidSrc.cc (Dub)',
     url: (id, type = 'movie', s, e) => type === 'tv' && s && e
       ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}?autoPlay=true&dub=true`
       : `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true&dub=true`,
   },
   {
     id: 'vidlink-dub',
-    name: 'VidLink Dub',
+    name: 'VidLink (Dub)',
     url: (id, type = 'movie', s, e) => type === 'tv' && s && e
-      ? `https://vidlink.pro/tv/${id}/${s}/${e}?dub=true&autoplay=true`
-      : `https://vidlink.pro/movie/${id}?dub=true&autoplay=true`,
+      ? `https://vidlink.pro/tv/${id}/${s}/${e}?dub=true&autoplay=true&lang=en`
+      : `https://vidlink.pro/movie/${id}?dub=true&autoplay=true&lang=en`,
+  },
+  {
+    id: 'anicrush-dub',
+    name: 'AniCrush (Dub)',
+    url: (id, type = 'movie', s, e) => type === 'tv' && s && e
+      ? `https://anicrush.to/embed/tv/${id}/${s}/${e}?audio=dub`
+      : `https://anicrush.to/embed/movie/${id}?audio=dub`,
+  },
+  {
+    id: 'aniwatch-dub',
+    name: 'AniWatch (Dub)',
+    url: (id, type = 'movie', s, e) => type === 'tv' && s && e
+      ? `https://aniwatchtv.to/embed/tv/${id}/${s}/${e}?category=dub&autoPlay=1`
+      : `https://aniwatchtv.to/embed/movie/${id}?category=dub&autoPlay=1`,
+  },
+  {
+    id: 'autoembed-dub',
+    name: 'AutoEmbed (Dub)',
+    url: (id, type = 'movie', s, e) => type === 'tv' && s && e
+      ? `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}?dub=true&autoplay=true`
+      : `https://player.autoembed.cc/embed/movie/${id}?dub=true&autoplay=true`,
+  },
+  {
+    id: 'moviesapi-dub',
+    name: 'MoviesAPI (Dub)',
+    url: (id, type = 'movie', s, e) => type === 'tv' && s && e
+      ? `https://moviesapi.club/tv/${id}-${s}-${e}?dub=1`
+      : `https://moviesapi.club/movie/${id}?dub=1`,
+  },
+  {
+    id: 'dropfile-dub',
+    name: 'Dropfile (Dub)',
+    url: (id, type = 'movie', s, e, lang = 'en') => {
+      const caption = encodeURIComponent(lang || 'en');
+      return type === 'tv' && s && e
+        ? `https://dropfile.cc/player/tv/${id}/${s}/${e}?audio=dub&lang=${caption}`
+        : `https://dropfile.cc/player/movie/${id}?audio=dub&lang=${caption}`;
+    },
   },
 ];
 

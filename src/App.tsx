@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useEffect } from "react";
 import { initTheme } from "@/lib/themes";
 import AIChatbot from "@/components/AIChatbot";
+import KeyboardShortcuts from "@/components/KeyboardShortcuts";
 import Index from "./pages/Index";
 import MovieDetail from "./pages/MovieDetail";
 import WatchPage from "./pages/WatchPage";
@@ -60,6 +61,7 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
         <AIChatbot />
+        <KeyboardShortcuts />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
