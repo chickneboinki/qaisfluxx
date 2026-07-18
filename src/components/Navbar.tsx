@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiSearch, FiUser, FiBell, FiMenu, FiX, FiSettings, FiLogOut } from 'react-icons/fi';
+import { FiSearch, FiUser, FiBell, FiMenu, FiX, FiSettings, FiLogOut, FiMic } from 'react-icons/fi';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function Navbar() {
@@ -11,6 +11,27 @@ export default function Navbar() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [listening, setListening] = useState(false);
+  const recogRef = useRef<any>(null);
+
+  const startVoice = () => {
+    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) { alert('Voice search is not supported in this browser. Try Chrome.'); return; }
+    if (listening) { recogRef.current?.stop(); return; }
+    const rec = new SR();
+    recogRef.current = rec;
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = (e: any) => {
+      const t = e.results?.[0]?.[0]?.transcript?.trim();
+      if (t) { navigate(`/search?q=${encodeURIComponent(t)}`); setQuery(t); setSearchOpen(false); }
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    setListening(true);
+    rec.start();
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +54,7 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-background/80 backdrop-blur-xl border-b border-border/30">
+    <nav className="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-background/40 backdrop-blur-2xl backdrop-saturate-150 border-b border-border/30">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
         <Link to="/" className="flex items-center gap-2">
           <span className="font-display text-3xl tracking-wider text-gradient">QAISFLIX</span>
@@ -48,11 +69,18 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           <AnimatePresence>
             {searchOpen && (
-              <motion.form initial={{ width: 0, opacity: 0 }} animate={{ width: 250, opacity: 1 }} exit={{ width: 0, opacity: 0 }}
-                onSubmit={handleSearch} className="overflow-hidden">
-                <input autoFocus value={query} onChange={e => setQuery(e.target.value)}
-                  placeholder="Search movies, shows..."
-                  className="w-full bg-secondary/80 border border-border/50 rounded-md px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60" />
+              <motion.form initial={{ width: 0, opacity: 0 }} animate={{ width: 420, opacity: 1 }} exit={{ width: 0, opacity: 0 }}
+                onSubmit={handleSearch} className="overflow-hidden hidden sm:block">
+                <div className="relative">
+                  <input autoFocus value={query} onChange={e => setQuery(e.target.value)}
+                    placeholder="Search movies, shows, anime..."
+                    className="w-full glass rounded-full pl-4 pr-10 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60" />
+                  <button type="button" onClick={startVoice}
+                    className={`absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full transition-colors ${listening ? 'bg-primary text-primary-foreground animate-pulse' : 'text-muted-foreground hover:text-foreground'}`}
+                    aria-label="Voice search">
+                    <FiMic size={14} />
+                  </button>
+                </div>
               </motion.form>
             )}
           </AnimatePresence>
