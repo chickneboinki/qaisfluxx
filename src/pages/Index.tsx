@@ -5,6 +5,8 @@ import Navbar from '@/components/Navbar';
 import HeroBanner from '@/components/HeroBanner';
 import ContentRow from '@/components/ContentRow';
 import FreeContentRow from '@/components/FreeContentRow';
+import ChannelsRow from '@/components/ChannelsRow';
+import MobileTabBar from '@/components/MobileTabBar';
 import {
   useTrending, useTopRatedMovies, useTopRatedTV,
   useNowPlaying, useAnime, useBollywood, useKDrama,
@@ -86,11 +88,13 @@ export default function Index() {
           </button>
         </div>
 
-        <ContentRow title="🔥 Trending Now" movies={trending.data} isLoading={trending.isLoading} showRank />
-        <ContentRow title="🎬 Now Playing" movies={nowPlaying.data} isLoading={nowPlaying.isLoading} />
-        <ContentRow title="⭐ Top Rated Movies" movies={topMovies.data} isLoading={topMovies.isLoading} />
-        <ContentRow title="📺 Top Rated TV Shows" movies={topTV.data} isLoading={topTV.isLoading} />
-        <ContentRow title="🍿 Popular" movies={popular.data} isLoading={popular.isLoading} />
+        <ChannelsRow />
+
+        <ContentRow title="Top 10 TV Shows" movies={topTV.data} isLoading={topTV.isLoading} showRank />
+        <ContentRow title="Top 10 Movies" movies={topMovies.data} isLoading={topMovies.isLoading} showRank />
+        <ContentRow title="Trending Now" movies={trending.data} isLoading={trending.isLoading} />
+        <ContentRow title="Now Playing" movies={nowPlaying.data} isLoading={nowPlaying.isLoading} />
+        <ContentRow title="Popular" movies={popular.data} isLoading={popular.isLoading} />
 
         {user && historyMovies.length > 0 && (
           <ContentRow title="⏱️ Continue Watching" movies={historyMovies} />
@@ -123,7 +127,7 @@ export default function Index() {
         <ContentRow title="🔥 Best of the 2020s" movies={best2020s.data} isLoading={best2020s.isLoading} />
       </div>
 
-      <footer className="mt-16 border-t border-border/30 py-12 px-4 sm:px-6">
+      <footer className="mt-16 border-t border-border/30 py-12 px-4 sm:px-6 pb-28 md:pb-12">
         <div className="max-w-[1400px] mx-auto text-center">
           <span className="font-display text-2xl text-gradient">QAISFLIX</span>
           <p className="text-xs text-muted-foreground mt-2">© 2024 Qaisflix. All rights reserved. For educational purposes only.</p>
@@ -134,6 +138,8 @@ export default function Index() {
           </div>
         </div>
       </footer>
+
+      <MobileTabBar />
     </div>
   );
 }
