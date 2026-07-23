@@ -53,11 +53,11 @@ export default function HeroBanner({ movies }: Props) {
       </AnimatePresence>
 
       {/* Gradient overlays */}
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/30 to-transparent" />
 
       {/* Content */}
-      <div className="absolute bottom-[15%] left-0 right-0 px-4 sm:px-6 max-w-[1400px] mx-auto">
+      <div className="absolute bottom-[18%] left-0 right-0 px-5 sm:px-8 max-w-[1400px] mx-auto">
         <AnimatePresence mode="wait">
           <motion.div
             key={movie.id}
@@ -66,39 +66,37 @@ export default function HeroBanner({ movies }: Props) {
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.5 }}
           >
-            <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl text-foreground mb-3 max-w-2xl tracking-wide">
+            <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl text-foreground mb-4 max-w-2xl tracking-[0.08em] leading-none">
               {title}
             </h1>
-            <p className="text-sm sm:text-base text-muted-foreground max-w-xl line-clamp-3 mb-6">
+            <p className="text-sm sm:text-base text-foreground/80 max-w-xl line-clamp-2 mb-6">
               {movie.overview}
             </p>
-            <div className="flex gap-3 flex-wrap">
+            <div className="flex gap-2.5 flex-wrap">
               <Link
                 to={`/watch/${type}/${movie.id}`}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-black font-semibold hover:bg-white/90 transition-colors shadow-lg"
               >
-                <FiPlay /> Play Now
+                <FiPlay fill="currentColor" size={16} /> Watch now
               </Link>
               <Link
                 to={`/${type}/${movie.id}`}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-secondary/80 text-secondary-foreground font-semibold hover:bg-secondary transition-colors backdrop-blur-sm"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 backdrop-blur-xl border border-white/15 text-white font-semibold hover:bg-white/15 transition-colors"
               >
-                <FiInfo /> More Info
+                <FiInfo size={16} /> More info
               </Link>
-              <button className="inline-flex items-center gap-2 px-4 py-3 rounded-md bg-secondary/40 text-secondary-foreground hover:bg-secondary/60 transition-colors backdrop-blur-sm">
-                <FiPlus /> My List
-              </button>
             </div>
           </motion.div>
         </AnimatePresence>
 
         {/* Dots */}
-        <div className="flex gap-2 mt-6">
+        <div className="flex gap-1.5 mt-8">
           {featured.map((_, i) => (
             <button
               key={i}
               onClick={() => setCurrent(i)}
-              className={`h-1 rounded-full transition-all duration-300 ${i === current ? 'w-8 bg-primary' : 'w-4 bg-muted-foreground/30'}`}
+              aria-label={`Slide ${i + 1}`}
+              className={`h-1 rounded-full transition-all duration-300 ${i === current ? 'w-6 bg-white' : 'w-1 bg-white/30'}`}
             />
           ))}
         </div>
