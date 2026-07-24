@@ -417,42 +417,56 @@ export default function WatchPage() {
               </div>
             )}
 
-            {/* Server Switcher */}
+            {/* Server Switcher — sleek dropdown */}
             <div className="mt-4 p-4 rounded-xl bg-card border border-border/30">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h3 className="font-display text-lg text-foreground tracking-wide">SERVER SELECT</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">If a server is down or slow, try another category or click Try Next</p>
+              <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+                <div className="min-w-0">
+                  <h3 className="font-display text-lg text-foreground tracking-wide">SERVER</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5 truncate">Playing on <span className="text-primary font-semibold">{server.name}</span></p>
                 </div>
-                <button onClick={tryNextServer} className="flex items-center gap-1 text-sm text-primary hover:text-primary/80 transition-colors shrink-0">
+                <button onClick={tryNextServer} className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 transition-colors shrink-0">
                   <FiRefreshCw size={14} /> Try Next
                 </button>
               </div>
 
-              {/* Category tabs (hidden in anime-dub mode) */}
-              {!(isAnime && audioPref === 'dub') && (
-                <div className="flex flex-wrap gap-2 mb-3 pb-3 border-b border-border/30">
-                  <button onClick={() => setServerCategory('all')} className={btnClass(serverCategory === 'all')}>All</button>
-                  {SERVER_CATEGORIES.map(c => (
-                    <button key={c.id} onClick={() => setServerCategory(c.id)} className={btnClass(serverCategory === c.id)} title={c.description}>
-                      {c.name}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <div className="flex flex-wrap gap-2">
-                {(isAnime && audioPref === 'dub'
-                  ? ANIME_DUB_SERVERS
-                  : (serverCategory === 'all' ? STREAMING_SERVERS : STREAMING_SERVERS.filter(s => 'category' in s && s.category === serverCategory))
-                ).map(s => (
-                  <button key={s.id} onClick={() => setActiveServer(s.id)} className={btnClass(activeServer === s.id)}>
-                    <span className={`inline-block w-2 h-2 rounded-full mr-1.5 ${activeServer === s.id ? 'bg-emerald-400' : 'bg-muted-foreground/40'}`} />
-                    {s.name}
-                  </button>
-                ))}
+              <div className="flex flex-col sm:flex-row gap-2">
+                {isAnime && audioPref === 'dub' ? (
+                  <select
+                    value={activeServer}
+                    onChange={e => setActiveServer(e.target.value)}
+                    className="flex-1 px-3 py-2.5 rounded-lg bg-secondary/60 border border-border/50 text-foreground text-sm focus:outline-none focus:border-primary transition-colors"
+                  >
+                    {ANIME_DUB_SERVERS.map(s => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <>
+                    <select
+                      value={serverCategory}
+                      onChange={e => setServerCategory(e.target.value as ServerCategory | 'all')}
+                      className="sm:w-56 px-3 py-2.5 rounded-lg bg-secondary/60 border border-border/50 text-foreground text-sm focus:outline-none focus:border-primary transition-colors"
+                    >
+                      <option value="all">All categories</option>
+                      {SERVER_CATEGORIES.map(c => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={activeServer}
+                      onChange={e => setActiveServer(e.target.value)}
+                      className="flex-1 px-3 py-2.5 rounded-lg bg-secondary/60 border border-border/50 text-foreground text-sm focus:outline-none focus:border-primary transition-colors"
+                    >
+                      {(serverCategory === 'all'
+                        ? STREAMING_SERVERS
+                        : STREAMING_SERVERS.filter(s => s.category === serverCategory)
+                      ).map(s => (
+                        <option key={s.id} value={s.id}>{s.name}</option>
+                      ))}
+                    </select>
+                  </>
+                )}
               </div>
-
             </div>
           </>
         )}
