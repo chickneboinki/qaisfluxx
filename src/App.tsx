@@ -23,6 +23,7 @@ import AdminPage from "./pages/AdminPage";
 import YouTubePage from "./pages/YouTubePage";
 import ShortDramasPage from "./pages/ShortDramasPage";
 import ShortDramaDetailPage from "./pages/ShortDramaDetailPage";
+import ProviderPage from "./pages/ProviderPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -58,6 +59,7 @@ const App = () => (
           <Route path="/youtube" element={<YouTubePage />} />
           <Route path="/shortdramas" element={<ShortDramasPage />} />
           <Route path="/shortdrama/:playlistId" element={<ShortDramaDetailPage />} />
+          <Route path="/provider/:slug" element={<ProviderPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         <AIChatbot />
