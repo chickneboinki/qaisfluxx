@@ -138,6 +138,8 @@ type StreamingServer = {
 };
 
 export const STREAMING_SERVERS: StreamingServer[] = [
+  // ⭐ SuperEmbed VIP player (default)
+  { id: 'superembed', name: '⭐ SuperEmbed', category: 'new', url: (id, type = 'movie', s, e) => `https://korsmmenrjwxryixoekn.supabase.co/functions/v1/se-player?video_id=${id}&tmdb=1${type === 'tv' && s && e ? `&s=${s}&e=${e}` : ''}` },
   // 🔥 NEW RELEASES — best for early releases / latest movies
   { id: 'vidsrccc', name: 'VidSrc.cc', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}` : `https://vidsrc.cc/v2/embed/${type}/${id}` },
   { id: 'vidlink', name: 'VidLink Pro', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidlink.pro/tv/${id}/${s}/${e}` : `https://vidlink.pro/${type}/${id}` },

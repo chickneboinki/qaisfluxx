@@ -115,7 +115,7 @@ export default function WatchPage() {
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fakeFullscreen, setFakeFullscreen] = useState(false);
-  const [activeServer, setActiveServer] = useState(() => localStorage.getItem('sv-preferred-server') || STREAMING_SERVERS[0].id);
+  const [activeServer, setActiveServer] = useState(() => { const v = localStorage.getItem('sv-player-v2') ? localStorage.getItem('sv-preferred-server') : null; localStorage.setItem('sv-player-v2', '1'); return v || STREAMING_SERVERS[0].id; });
   const [theaterMode, setTheaterMode] = useState(false);
   const [season, setSeason] = useState(1);
   const [episode, setEpisode] = useState(1);
@@ -251,6 +251,7 @@ export default function WatchPage() {
     let url = isTV
       ? baseServer.url(movieId, resolvedType, season, episode)
       : baseServer.url(movieId, resolvedType);
+    if (baseServer.id === 'superembed') return url;
     const params = new URLSearchParams();
     if (captionLang) params.set('sub_lang', captionLang);
     params.set('autoplay', '1');
