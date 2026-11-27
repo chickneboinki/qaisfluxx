@@ -140,6 +140,8 @@ type StreamingServer = {
 export const STREAMING_SERVERS: StreamingServer[] = [
   // ⭐ SuperEmbed VIP player (default)
   { id: 'superembed', name: '⭐ SuperEmbed', category: 'new', url: (id, type = 'movie', s, e) => `https://korsmmenrjwxryixoekn.supabase.co/functions/v1/se-player?video_id=${id}&tmdb=1${type === 'tv' && s && e ? `&s=${s}&e=${e}` : ''}` },
+  { id: 'twoembed', name: '⭐ 2Embed.cc', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}` },
+  { id: 'twoembedskin', name: '⭐ 2Embed.skin', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://www.2embed.skin/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.skin/embed/${id}` },
   // 🔥 NEW RELEASES — best for early releases / latest movies
   { id: 'vidsrccc', name: 'VidSrc.cc', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}` : `https://vidsrc.cc/v2/embed/${type}/${id}` },
   { id: 'vidlink', name: 'VidLink Pro', category: 'new', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://vidlink.pro/tv/${id}/${s}/${e}` : `https://vidlink.pro/${type}/${id}` },
@@ -165,7 +167,6 @@ export const STREAMING_SERVERS: StreamingServer[] = [
   // 🎯 MULTI-SOURCE / FAILOVER
   { id: 'ezvidapi', name: 'EzVidAPI', category: 'multi', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://ezvidapi.com/embed/tv/${id}/${s}/${e}` : `https://ezvidapi.com/embed/${type}/${id}` },
   { id: 'superembed', name: 'SuperEmbed', category: 'multi', url: (id, _type, s, e) => s && e ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}` : `https://multiembed.mov/?video_id=${id}&tmdb=1` },
-  { id: 'twoembed', name: '2Embed', category: 'multi', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}` },
   { id: 'nontongo', name: 'NontonGo', category: 'multi', url: (id, type = 'movie', s, e) => type === 'tv' && s && e ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/${type}/${id}` },
 
   // 🛡️ BACKUP (legacy / reliable)
